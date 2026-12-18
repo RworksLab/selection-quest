@@ -24,6 +24,7 @@ GitHub Pages にする場合は、リポジトリの Settings → Pages で `mai
 | `src/sfx.js` | WebAudio で合成した効果音 |
 | `src/head.html` | HTML / CSS |
 | `src/assets.js` | 画像を base64 で埋め込んだもの（`tools/atlas.py` が生成） |
+| `assets/icons/` | アプリアイコン（512/192/180/32px。`index.html` には180と32を埋め込み済み） |
 | `assets/sprites/` | 元になる画像（主人公、敵、宝箱、アイコン、枠、ロゴ、背景、タイトル絵、鷹） |
 | `tools/build.py` | `src/*` を1枚の `index.html` にまとめる |
 | `tools/atlas.py` | `assets/sprites/*` から `src/assets.js` を作る |

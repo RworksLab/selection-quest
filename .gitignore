@@ -3,3 +3,4 @@ __pycache__/
 *.png.tmp
 .DS_Store
 *.log
+/*.png
