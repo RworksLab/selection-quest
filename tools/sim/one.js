@@ -1,0 +1,2 @@
+let code=require('fs').readFileSync(__dirname+'/camp.js','utf8');code=code.slice(0,code.indexOf('for(const t of JSON.parse'))+';let c=0,N=3000,h=[0,0,0,0,0,0];for(let i=0;i<N;i++){const r=play(new Set());c+=r.over==="clear";h[Math.min(5,Math.floor((r.over==="clear"?101:r.p)/20))]++}console.log("run1 clear",(c/N*100).toFixed(2),h.map(x=>Math.round(x/N*100)))';
+new Function('require','__dirname','process',code)(require,__dirname,process);
