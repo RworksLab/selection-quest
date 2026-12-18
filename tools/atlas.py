@@ -22,7 +22,7 @@ import json
 inf=json.load(open('tools/hero_info.json'));F=120/inf['idle'][1]
 anch={}
 for n,(w,h,cx) in inf.items():
-    im=Image.open(f'assets/sprites/hero_{n}.png').convert('RGBA');W,H=round(w*F),round(h*F);im=im.resize((W,H),Image.LANCZOS).quantize(200,method=Image.FASTOCTREE)
+    im=Image.open(f'assets/sprites/hero_{n}.png').convert('RGBA');W,H=round(w*F),round(h*F);im=im.resize((W,H),Image.LANCZOS);_a=im.getchannel('A').point(lambda v:255 if v>127 else 0);im.putalpha(_a);im=im.quantize(200,method=Image.FASTOCTREE)
     b=io.BytesIO();im.save(b,'PNG',optimize=True);out['hero_'+n]='data:image/png;base64,'+base64.b64encode(b.getvalue()).decode();anch[n]=[W,H,cx]
 out['title']='data:image/jpeg;base64,'+base64.b64encode(open('assets/sprites/title.jpg','rb').read()).decode()
 open('src/assets.js','w').write('const IMG='+json.dumps(out)+';\nconst HERO='+json.dumps(anch)+';\n')

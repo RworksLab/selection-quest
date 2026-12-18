@@ -244,3 +244,23 @@ function loop(now){
   const boss=r.foes.find(f=>f.kind==='boss');e.bossbox.hidden=!boss;if(boss)e.boss.style.width=Math.max(0,boss.hp)*100+'%';
   render();requestAnimationFrame(loop);
 }
+
+/* ===== 更新のお知らせ =====
+   公開先に新しい版があれば「アップデートがあります［更新］」を出す。自動では再読み込みしない（冒険中の画面を壊さないため）。
+   セーブ（localStorage）は更新しても消えない。version.json が無い環境（単体で開いた場合など）では何もしない。 */
+const BUILD='__BUILD__';
+function watchUpdate(){
+  if(!/^https?:/.test(location.protocol)||BUILD.startsWith('__'))return;
+  let shown=false,armed=false;
+  const bar=h('div',{class:'updbar',role:'status',hidden:true});
+  const msg=h('span',{},'アップデートがあります');
+  const go=btn('更新',()=>{
+    if(G&&!G.run.over&&!armed){armed=true;msg.textContent='冒険中の進行は失われます（ポイントは残ります）';go.textContent='このまま更新';return}
+    location.replace(location.pathname+'?v='+Date.now())});
+  bar.append(msg,go);document.body.append(bar);
+  const check=async()=>{if(shown)return;try{
+    const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const j=await r.json();if(j.build&&j.build!==BUILD){shown=true;bar.hidden=false}}catch(e){}};
+  setTimeout(check,3000);setInterval(check,300000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+}

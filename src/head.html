@@ -19,6 +19,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 button:disabled{opacity:.45;cursor:default}
 button.main{background:linear-gradient(#ffe083,#e0a526);border-color:#fff0b8;color:#2a1a02}
 button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);box-shadow:0 0 8px #ffd45488}
+.updbar{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:8px 10px 8px 14px;background:#1b1740;border:2px solid var(--gold);border-radius:8px;box-shadow:0 4px 18px #000a;font-size:13px}.updbar[hidden]{display:none}.updbar button{padding:4px 12px;white-space:nowrap}
 .row.tools{margin-top:2px;gap:6px}.row.tools button{padding:3px 9px;font-size:12px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
 .sp,.grow{flex:1}

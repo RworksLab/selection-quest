@@ -128,5 +128,5 @@ function render(){
 function fitZoom(){const W=innerWidth,H=innerHeight,z=(W>=900&&W>H)?Math.min(2.4,Math.max(1,Math.min(W/820,H/460))):1;window.ZOOM=+z.toFixed(3);document.documentElement.style.setProperty('--z',window.ZOOM);document.documentElement.style.setProperty('--h',innerHeight+'px');document.documentElement.classList.toggle('zoomed',window.ZOOM>1.02)}
 fitZoom();let _rz;addEventListener('resize',()=>{const o=window.ZOOM;fitZoom();if(o!==window.ZOOM&&!G?.run){clearTimeout(_rz);_rz=setTimeout(()=>{if(typeof home==='function'&&app.querySelector('.scene'))home()},150)}});
 document.addEventListener('keydown',e=>{if(G?.modal&&(e.key==='1'||e.key==='2'||e.key==='3')){G.modal.querySelectorAll('.card')[+e.key-1]?.click()}});
-home();
+home();watchUpdate();
 </script>

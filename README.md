@@ -32,6 +32,14 @@ GitHub Pages にする場合は、リポジトリの Settings → Pages で `mai
 | `tools/sim/` | 難易度調整用の自動プレイ・シミュレーション（Node.js） |
 | `tests/e2e/` | Playwright での画面確認スクリプト |
 
+## 更新のお知らせ
+
+公開先（GitHub Pages など）に新しい版を載せると、遊んでいる人の画面に「アップデートがあります［更新］」が出ます。
+`python3 tools/build.py` が、ビルドのたびに `index.html` へ版の刻印を入れ、同じ刻印を `version.json` に書き出します。**`index.html` と `version.json` は必ず一緒にコミット**してください。
+
+- 自動では再読み込みしません。冒険中に押した場合は「進行は失われます」と確認します。
+- セーブ（`localStorage` のキー `shusha-save-v1`）は更新しても残ります。セーブの形式を変えるときは、古いセーブも読み込めるようにしてください。
+
 ## ビルド
 
 ```bash
