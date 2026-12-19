@@ -788,9 +788,9 @@ function manage(){
   const list=h('div',{class:'list'}),pts=h('span',{class:'gold'}),count=h('span',{class:'sub'}),msg=h('span',{class:'gold sub'});
   let armed=null,timer=0,shown=[];
   const disarm=()=>{armed=null;clearTimeout(timer)};
-  let quick=null;
+  let quick=null,sortSel=null;
   const draw=()=>{
-    const sf=document.getElementById('f-state');if(sf)sf.value=view.state;const se=document.getElementById('f-eff');if(se)se.value=view.eff;if(quick){const k=view.eff==='すべて'?(['すべて','ON','OFF'].includes(view.state)?view.state:'他'):view.state==='すべて'&&['プラスのみ','マイナスのみ'].includes(view.eff)?view.eff:'他';quick.value=k}
+    const sf=document.getElementById('f-state');if(sf)sf.value=view.state;const se=document.getElementById('f-eff');if(se)se.value=view.eff;if(sortSel)sortSel.value=view.sort;if(quick){const k=view.eff==='すべて'?view.state:view.eff;quick.value=k}
     const off=offSet();pts.textContent=`所持 ${save.points.toLocaleString()} P ／ OFF ${off.size}/${POOL.length}`;
     const words=view.q.trim().split(/\s+/).filter(Boolean);
     let items=POOL.filter(u=>{
@@ -814,7 +814,7 @@ function manage(){
     const onList=items.filter(u=>!off.has(u.id)),offList=items.filter(u=>off.has(u.id)),need=onList.filter(u=>!save.unlocked.includes(u.id)).length*20;
     count.textContent=`${items.length}件`;
     const act=['cat','tgt','eff','state','sort'].filter(k=>view[k]!==DEF[k]).length;
-    filterBtn.textContent='絞り込み';filterBtn.classList.toggle('on',['cat','tgt','sort'].some(k=>view[k]!==DEF[k])||view.state==='未解放'||(view.eff!=='すべて'&&view.state!=='すべて'));closeBtn.textContent=`結果を見る（${items.length}件）`;
+    filterBtn.textContent='絞り込み';filterBtn.classList.toggle('on',['cat','tgt','eff','state'].some(k=>view[k]!==DEF[k]));closeBtn.textContent=`結果を見る（${items.length}件）`;
     bulkOff.textContent=armed==='off'?'もう一度押すと実行':`表示中をOFF（${onList.length}件・解放 ${need} P）`;bulkOff.disabled=!onList.length;
     bulkOn.textContent=armed==='on'?'もう一度押すと実行':`表示中をON（${offList.length}件・無料）`;bulkOn.disabled=!offList.length;
     const top=list.scrollTop;
@@ -853,15 +853,16 @@ function manage(){
   const openPanel=()=>{
     if(panel)return;
     panel=h('div',{class:'modal panel',role:'dialog'},h('h2',{},'絞り込み'),
-      h('div',{class:'grid'},field('種類',sel('cat',['すべて',...TYPES],'種類')),field('対象',sel('tgt',['すべて',...TGT_ORDER],'対象')),field('効果',sel('eff',['すべて','プラスのみ','マイナスのみ','プラスとマイナス'],'効果')),field('状態',sel('state',['すべて','ON','OFF','未解放'],'状態')),field('並び順',sel('sort',['標準','能力別','マイナスが先','プラスが先','名前順'],'並び順'))),
+      h('div',{class:'grid'},field('種類',sel('cat',['すべて',...TYPES],'種類')),field('対象',sel('tgt',['すべて',...TGT_ORDER],'対象')),field('表示',quick)),
       h('div',{class:'sub'},'いま表示している強化をまとめて操作'),
       h('div',{class:'row'},bulkOff,bulkOn),msg,
       h('div',{class:'row'},btn('条件をリセット',()=>{Object.assign(view,DEF);q.value='';closePanel();draw();openPanel()},{class:'small'}),closeBtn));
     scr.append(panel);draw();
   };
-  quick=h('select',{class:'quick','aria-label':'表示切り替え',onchange:()=>{const v=quick.value;if(v==='他')return;view.state=['ON','OFF'].includes(v)?v:'すべて';view.eff=['プラスのみ','マイナスのみ'].includes(v)?v:'すべて';list.scrollTop=0;disarm();draw()}},
-    ...[['すべて','すべて'],['ON','ONのみ'],['OFF','OFFのみ'],['プラスのみ','▲プラスのみ'],['マイナスのみ','▼マイナスのみ'],['他','（詳細絞り込み中）']].map(([v,t])=>h('option',{value:v,hidden:v==='他'||null},t)));
-  scr.append(head('強化候補の管理',pts),h('div',{class:'row bulk'},quick,filterBtn,q,count),list);
+  quick=h('select',{class:'quick','aria-label':'表示切り替え',onchange:()=>{const v=quick.value;view.state=['ON','OFF','未解放'].includes(v)?v:'すべて';view.eff=['プラスのみ','マイナスのみ'].includes(v)?v:'すべて';list.scrollTop=0;disarm();draw()}},
+    ...[['すべて','すべて'],['ON','ONのみ'],['OFF','OFFのみ'],['未解放','未解放のみ'],['プラスのみ','▲プラスのみ'],['マイナスのみ','▼マイナスのみ'],].map(([v,t])=>h('option',{value:v},t)));
+  sortSel=sel('sort',['標準','能力別','マイナスが先','プラスが先','名前順'],'並び替え');sortSel.classList.add('quick');
+  scr.append(head('強化候補の管理',pts),h('div',{class:'row bulk'},sortSel,filterBtn,q,count),list);
   show(scr);
   draw();
 }
@@ -990,7 +991,7 @@ function loop(now){
 /* ===== 更新のお知らせ =====
    公開先に新しい版があれば「アップデートがあります［更新］」を出す。自動では再読み込みしない（冒険中の画面を壊さないため）。
    セーブ（localStorage）は更新しても消えない。version.json が無い環境（単体で開いた場合など）では何もしない。 */
-const BUILD='20261220015331';
+const BUILD='20261220015607';
 function watchUpdate(){
   if(!/^https?:/.test(location.protocol)||BUILD.startsWith('__'))return;
   let shown=false,armed=false;
