@@ -987,7 +987,7 @@ function loop(now){
 /* ===== 更新のお知らせ =====
    公開先に新しい版があれば「アップデートがあります［更新］」を出す。自動では再読み込みしない（冒険中の画面を壊さないため）。
    セーブ（localStorage）は更新しても消えない。version.json が無い環境（単体で開いた場合など）では何もしない。 */
-const BUILD='20261219230619';
+const BUILD='20261219231537';
 function watchUpdate(){
   if(!/^https?:/.test(location.protocol)||BUILD.startsWith('__'))return;
   let shown=false,armed=false;
