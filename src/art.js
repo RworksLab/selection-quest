@@ -21,7 +21,11 @@ function sprite(c,name,cx,by,flip,tint){
 }
 const PICS={};for(const k in IMG){const i=new Image();i.src=IMG[k];PICS[k]=i}
 /* 鷹：羽上げ・羽下げの2コマを同じ縮尺で、中心を合わせて描く */
-function hawkImg(c,key){const i=PICS[key];if(!i||!i.complete||!i.width)return;const k=.24,w=i.width*k,h=i.height*k;c.imageSmoothingEnabled=true;c.drawImage(i,-w/2,-h/2,w,h);c.imageSmoothingEnabled=false}
+function hawkImg(c,key){const i=PICS[key];if(!i||!i.complete||!i.width)return;const k=.15,w=i.width*k,h=i.height*k;c.imageSmoothingEnabled=true;c.drawImage(i,-w*.5,-h*.5,w,h);c.imageSmoothingEnabled=false}
+/* 黒竜：左向きに反転して、足元の中心を (x, by) に合わせる。炎を吐く絵は、ボスが攻撃した直後だけ */
+const DRAG={"dragon_idle": [306, 204, 0.386], "dragon_breath": [434, 203, 0.246]};
+function dragon(c,x,by,hgt,breath){const key=breath?'dragon_breath':'dragon_idle',i=PICS[key];if(!i||!i.complete||!i.width)return;const d=DRAG[key],k=hgt/DRAG.dragon_idle[1],w=d[0]*k,h=d[1]*k;
+  c.save();c.imageSmoothingEnabled=true;c.translate(x,by);c.scale(-1,1);c.drawImage(i,-d[2]*w,-h,w,h);c.restore();c.imageSmoothingEnabled=false}
 function put(c,name,cx,by,hgt){const i=PICS[name];if(!i.complete||!i.width)return;const w=i.width*hgt/i.height;c.drawImage(i,cx-w/2,by-hgt,w,hgt)}
 /* 主人公。足元の中心を (cx, by) に合わせて描く。ポーズは run1 run2 idle idle2 atk down */
 function hero(c,cx,by,pose='idle'){const d=HERO[pose],i=PICS['hero_'+pose],k=58/HERO.idle[1];if(!i||!i.complete||!i.width)return;c.drawImage(i,cx-d[0]*k*d[2],by-d[1]*k,d[0]*k,d[1]*k)}
@@ -105,21 +109,22 @@ function render(){
     const f=list[i],E=ENEMIES[f.type],elite=f.kind==='elite',hgt=E.h*(elite?1.25:1);
     const x=away+ex+(f.type==='dragon'?56:i*gap)-(G.bite>0&&i===0?10:0),fly=f.type==='bat'||f.type==='ghost'?12+Math.sin(t/160+i)*4:0;
     c.save();if(i===0&&G.swing>.08)c.filter='brightness(2)';
-    if(E.img)put(c,E.img,x,gy+3-fly,hgt);else{c.translate(x,gy+3);c.scale(5,5);sprite(c,f.type,0,0)}
+    if(f.type==='dragon')dragon(c,x,gy+3,hgt,G.breath>0);
+    else if(E.img)put(c,E.img,x,gy+3-fly,hgt);else{c.translate(x,gy+3);c.scale(5,5);sprite(c,f.type,0,0)}
     c.restore();
     if(f.kind!=='boss'&&r.foes.length){const bw=n>1?28:40,top=gy-fly-hgt-7-(n>1&&i%2?7:0);R(x-bw/2,top,bw,5,'#14121f');R(x-bw/2+1,top+1,(bw-2)*Math.max(0,f.hp),3,'#e0565b');
       if(elite)put(c,'crown',x,top-2,14)}}
-  if(G.boom>0&&r.foes.length)for(let i=0;i<8;i++)put(c,'boom',ex+Math.random()*(20+(n-1)*gap)-10,gy-Math.random()*30,26);
+  if(G.boom>0&&r.foes.length)for(let i=0;i<8;i++)put(c,'fx_boom',ex+Math.random()*(20+(n-1)*gap)-10,gy-Math.random()*20+10,30);
   /* 鷹。多いときは6羽まで描いて数を添える */
   const hn=hawkCount(r);
   if(hn&&r.over!=='dead'){
     const dive=G.dive>0?Math.sin((1-G.dive/.22)*Math.PI):0;
     for(let i=0;i<Math.min(6,hn);i++){
       const x=hx-34+(i%3)*24-(i>2?12:0),y=gy-84-(i>2?18:0)+Math.sin(t/220+i*1.7)*3;
-      c.save();c.translate(x+(ex-x)*dive*.8,y+(gy-24-y)*dive);hawkImg(c,Math.floor(t/140+i)%2?'hawk_img':'hawkd_img');c.restore()}
+      c.save();c.translate(x+(ex-x)*dive*.8,y+(gy-24-y)*dive);hawkImg(c,'hawkf'+(Math.floor(t/70+i*3)%8));c.restore()}
     if(hn>6){c.font='900 13px sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#14121f';c.strokeText('×'+fmt(hn),hx-10,gy-116);c.fillStyle='#fff';c.fillText('×'+fmt(hn),hx-10,gy-116)}
   }
-  if(G.bolt>0&&r.foes.length)for(let i=0;i<Math.min(3,r.foes.length);i++)put(c,'bolt',ex+i*gap,gy-10,H*.5);
+  if(G.bolt>0&&r.foes.length)for(let i=0;i<Math.min(3,r.foes.length);i++)put(c,'fx_bolt',ex+i*gap,gy+4,H*.62);
   c.textAlign='center';c.lineJoin='round';
   for(const f of G.fx){const x=f.x===1?ex:f.x===0?hx:W/2,y=(f.x===.5?H*.4:gy-52)-Math.max(0,f.t)*30;
     c.font=`900 ${f.big?21:15}px "Zen Kaku Gothic New", sans-serif`;c.lineWidth=4;c.strokeStyle='#14121f';c.strokeText(f.text,x+f.dx*2,y);c.fillStyle=f.color;c.fillText(f.text,x+f.dx*2,y)}

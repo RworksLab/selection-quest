@@ -166,7 +166,7 @@ function start(){
     h('div',{class:'ov right'},h('div',{},h('div',{class:'sub'},'スコア'),el.score),btn('Ⅱ',()=>panel('pause'),{class:'pause','aria-label':'一時停止'})),
     h('div',{class:'ov bottom'},sp,h('span',{class:'grow'}),muteBtn(),btn('強化を確認',()=>panel('build')),btn('撤退',()=>panel('quit'))));
   show(h('div',{class:'screen'},play));
-  G={run,speed,el,cv,stage:play,modal:null,fx:[],foeSeen:null,walk:0,scroll:0,seg:null,segK:0,segD:0,passed:[],wait:0,swing:0,bite:0,boom:0,dive:0,bolt:0,last:performance.now(),ended:false};
+  G={run,speed,el,cv,stage:play,modal:null,fx:[],foeSeen:null,walk:0,scroll:0,seg:null,segK:0,segD:0,passed:[],wait:0,swing:0,bite:0,breath:0,boom:0,dive:0,bolt:0,last:performance.now(),ended:false};
   requestAnimationFrame(loop);
 }
 function openModal(...kids){closeModal();G.modal=h('div',{class:'modal',role:'dialog'},kids);G.stage.append(G.modal)}
@@ -218,7 +218,7 @@ function note(ev){
   const say=(o)=>{if(G.fx.length<18)G.fx.push({t:0,dx:Math.random()*14-7,...o})};
   for(const e of ev){
     if(e.k==='hit'){sfx(e.crit?'crit':'hit',90);G.swing=.12;say({x:1,text:fmt(e.dmg),color:e.crit?'#f2c14e':'#f1ecdc',big:e.crit})}
-    else if(e.k==='hurt'){sfx('hurt',120);G.bite=.16;say({x:0,text:fmt(e.dmg),color:'#ff8086'})}
+    else if(e.k==='hurt'){sfx('hurt',120);G.bite=.16;if(G.run.foes[0]?.kind==='boss')G.breath=.6;say({x:0,text:fmt(e.dmg),color:'#ff8086'})}
     else if(e.k==='say'){sfx(e.text==='回復'?'heal':e.text==='無効'?'guard':'miss',120);say({x:e.hero?0:.2,text:e.text,color:'#5fc7a8'})}
     else if(e.k==='hawk'){sfx('hawk',200);G.dive=.22;say({x:1,text:fmt(e.dmg),color:e.crit?'#f2c14e':'#9fe0ff',big:e.crit})}
     else if(e.k==='bolt'){sfx('bolt',150);G.bolt=.2}
@@ -236,7 +236,7 @@ function loop(now){
     else if(r.over){if(!G.ended){G.ended=true;finish()}}
     else{const ev=[];let left=dt*G.speed;while(left>0&&!r.queue.length&&!r.over){step(r,Math.min(.05,left),Math.random,ev);left-=.05}note(ev);
       if(!r.foes.length&&!r.queue.length)G.walk+=dt*G.speed;
-      G.dive-=dt*G.speed;G.bolt-=dt*G.speed;G.swing-=dt*G.speed;G.bite-=dt*G.speed;G.boom-=dt*G.speed;G.fx.forEach(f=>f.t+=dt);G.fx=G.fx.filter(f=>f.t<.8)}
+      G.dive-=dt*G.speed;G.bolt-=dt*G.speed;G.swing-=dt*G.speed;G.bite-=dt*G.speed;G.boom-=dt*G.speed;G.breath-=dt*G.speed;G.fx.forEach(f=>f.t+=dt);G.fx=G.fx.filter(f=>f.t<.8)}
   }
   const e=G.el,s=eff(r);
   e.hpbar.style.width=r.hp*100+'%';e.hp.textContent=`${r.hp>0?fmt(Math.max(1,Math.ceil(s.hp*r.hp))):0}/${fmt(s.hp)}`;

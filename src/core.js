@@ -172,7 +172,7 @@ const ENEMIES={
   mage:{name:'紫衣の呪術師',note:'詠唱は遅いが一撃が痛い',hp:1.2,atk:1.6,cd:2.2,img:'mage',h:50},
   demon:{name:'赤の小悪魔',note:'硬くて攻撃的',hp:2.2,atk:1.4,cd:1.5,img:'demon',h:52},
   golem:{name:'苔むしゴーレム',note:'非常に硬く、一撃が重い',hp:2.8,atk:2.2,cd:2.8,img:'golem',h:64},
-  dragon:{name:'最奥の黒竜',note:'ボス。戦いが長引くほど荒ぶる',hp:22,atk:2.6,cd:2,h:90}};
+  dragon:{name:'最奥の黒竜',note:'ボス。戦いが長引くほど荒ぶる',hp:22,atk:2.6,cd:2,h:84}};
 const ROUTES={
   plain:{name:'草原',note:'旅の始まり',pow:1,rew:1,gap:4.2,w:{enemy:8,chest:1,elite:0,shrine:0},tint:0},
   calm:{name:'平穏な道',note:'敵が弱く、報酬も少ない',pow:0.6,rew:0.7,gap:4.6,w:{enemy:8,chest:1,elite:0,shrine:1},tint:1},

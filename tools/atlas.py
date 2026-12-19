@@ -15,7 +15,7 @@ for n in enemies: enc(n,120)
 for n in big: enc(n,100)
 for n in icons: enc(n,64)
 for n in frames: enc(n,0)
-for n in ['bg_ground','bg_fore','bg_far','hawk_img','hawkd_img']: enc(n,0)
+for n in ['bg_ground','bg_fore','bg_far']+['hawkf0', 'hawkf1', 'hawkf2', 'hawkf3', 'hawkf4', 'hawkf5', 'hawkf6', 'hawkf7', 'dragon_idle', 'dragon_breath', 'fx_boom', 'fx_bolt']: enc(n,0)
 lg=Image.open('assets/sprites/logo.png').convert('RGBA');lg=lg.resize((460,round(lg.height*460/lg.width)),Image.LANCZOS).quantize(200,method=Image.FASTOCTREE)
 b=io.BytesIO();lg.save(b,'PNG',optimize=True);out['logo']='data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()
 import json
