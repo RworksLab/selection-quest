@@ -22,6 +22,7 @@ button:disabled{opacity:.45;cursor:default}
 button.main{background:linear-gradient(#ffe083,#e0a526);border-color:#fff0b8;color:#2a1a02}
 button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);box-shadow:0 0 8px #ffd45488}
 .updbar{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:8px 10px 8px 14px;background:#1b1740;border:2px solid var(--gold);border-radius:8px;box-shadow:0 4px 18px #000a;font-size:13px}.updbar[hidden]{display:none}.updbar button{padding:4px 12px;white-space:nowrap}
+.row.chips{gap:6px;flex:none;justify-content:flex-start}.row.chips button{padding:3px 10px;font-size:12px}
 .row.tools{margin-top:2px;gap:6px}.row.tools button{padding:3px 9px;font-size:12px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
 .sp,.grow{flex:1}
@@ -314,9 +315,9 @@ const ROUTES={
   vault:{name:'宝物庫',note:'宝箱が多い',pow:1.1,rew:1,gap:3.8,w:{enemy:5,chest:5,elite:0,shrine:0},tint:3},
   danger:{name:'危険地帯',note:'強力な敵やエリートが出現する',pow:1.6,rew:2.4,gap:4,w:{enemy:5,chest:1,elite:4,shrine:1},tint:4}};
 const FORKS=[20,40,60,80];
-const RATE_MAX=8, RATE_MIN=0.2;
+const RATE_MAX=30, RATE_MIN=0.2;
 const APPROACH=2.2; /* 画面の右端から目の前まで歩く秒数（×1のとき） */
-const TUNE={hp:[0.0,0.33,2.26,3.71,8.33,13.23],atk:[0.0,0.34,1.64,3.66,5.81,8.39],bossHp:7,bossAtk:2.27,base:140,mul:13};
+const TUNE={hp:[0.0,0.33,2.26,3.71,8.33,13.23],atk:[0.0,0.34,1.64,3.66,5.81,8.39],bossHp:7,bossAtk:2.27,base:20,mul:5,exp:0.6};
 const curve=(k,p)=>{const i=Math.min(4,Math.floor(p/20));return k[i]+(k[i+1]-k[i])*(p/20-i)};
 const LIM={atk:[1,1e300],hp:[1,1e300],def:[0,1e300],spd:[0.1,1e300],move:[3,1000],critd:[1,1e300],xp:[0.01,1e12],score:[0.01,1e9]};
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -514,7 +515,7 @@ function arrive(run,a,rnd,ev){
   if(k==='chest'){run.chests++;addScore(run,30*R.rew);run.queue.push({type:'upgrade',why:'宝箱',kind:'chest'});ev.push({k:'arrive',what:k})}
   else if(k==='shrine'){run.hp=Math.min(1,run.hp+0.35);addScore(run,50*R.rew);run.queue.push({type:'upgrade',why:'古い祠（HPも回復した）'});ev.push({k:'arrive',what:k})}
 }
-const pointsFor=score=>TUNE.base+Math.floor(TUNE.mul*score**0.35);
+const pointsFor=score=>TUNE.base+Math.floor(TUNE.mul*Math.max(0,score)**TUNE.exp);
 
 /* ===== ドット絵 ===== */
 const PAL={k:'#14121f',w:'#f4f1e4',s:'#e8b48a',r:'#c94452',b:'#4a78d0',d:'#2d4680',g:'#63b45c',G:'#3b7a46',y:'#f2c14e',m:'#8d92a8',M:'#565b73',p:'#7a4fa0',P:'#45295f',n:'#8a5a3a'};
@@ -738,7 +739,9 @@ function manage(){
   const list=h('div',{class:'list'}),pts=h('span',{class:'gold'}),count=h('span',{class:'sub'}),msg=h('span',{class:'gold sub'});
   let armed=null,timer=0,shown=[];
   const disarm=()=>{armed=null;clearTimeout(timer)};
+  let chipEls=[];
   const draw=()=>{
+    chipEls.forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.v===view.state)));const sf=document.getElementById('f-state');if(sf)sf.value=view.state;
     const off=offSet();pts.textContent=`所持 ${save.points.toLocaleString()} P ／ OFF ${off.size}/${POOL.length}`;
     const words=view.q.trim().split(/\s+/).filter(Boolean);
     let items=POOL.filter(u=>{
@@ -807,7 +810,8 @@ function manage(){
       h('div',{class:'row'},btn('条件をリセット',()=>{Object.assign(view,DEF);q.value='';closePanel();draw();openPanel()},{class:'small'}),closeBtn));
     scr.append(panel);draw();
   };
-  scr.append(head('強化候補の管理',pts),h('div',{class:'row bulk'},filterBtn,q,count),list);
+  chipEls=[['すべて','すべて'],['ON','ONのみ'],['OFF','OFFのみ'],['未解放','未解放のみ']].map(([v,t])=>btn(t,()=>{view.state=v;list.scrollTop=0;disarm();draw()},{class:'small chip','data-v':v,'aria-pressed':String(view.state===v)}));
+  scr.append(head('強化候補の管理',pts),h('div',{class:'row bulk'},filterBtn,q,count),h('div',{class:'row chips'},chipEls),list);
   show(scr);
   draw();
 }
@@ -863,9 +867,9 @@ function panel(kind,back){
   else if(kind==='quit'){openModal(h('h2',{},'ここで撤退しますか？'),h('div',{class:'sub'},'今のスコア分のポイントは受け取れます。'),h('div',{class:'row'},btn('続ける',closeModal),btn('撤退する',()=>{closeModal();r.queue=[];r.over='quit'})))}
   else{const have=Object.entries(r.have),e=eff(r),R=r.rules;
     openModal(h('h2',{},'今回の強化'),
-      h('div',{class:'sub'},`攻撃力 ${fmt(e.atk)} ／ 最大HP ${fmt(e.hp)} ／ 防御力 ${fmt(e.def)} ／ 攻撃速度 ${fmt(rate(e))}回/秒${e.spd>RATE_MAX?'（超過分は威力に変換）':''}`),
+      h('div',{class:'sub'},`攻撃力 ${fmt(e.atk)} ／ 最大HP ${fmt(e.hp)} ／ 防御力 ${fmt(e.def)} ／ 攻撃速度 ${fmt(e.spd)}回/秒${e.spd>RATE_MAX?`（実際の攻撃は最大${RATE_MAX}回/秒。超えた分は攻撃力に上乗せ）`:''}`),
       h('div',{class:'sub'},`クリティカル率 ${Math.round(clamp(e.crit,0,1)*100)}% ×${fmt(e.critd)} ／ 爆発 ${Math.round(clamp(e.boom,0,1)*100)}% ／ 無効化 ${Math.round(clamp(e.guard,0,0.8)*100)}% ／ 経験値 ×${fmt(e.xp)} ／ スコア ×${fmt(e.score)} ／ マイナス取得 ${r.minus}回`),
-      h('div',{class:'sub'},`鷹 ${hawkTotal(r.pet)?hawkTotal(r.pet)+'羽':'未召喚'} ／ 1羽の攻撃力 ${fmt(hawkAtk(r.pet,e))} ／ 攻撃速度 ${fmt(clamp(hawkSpd(r.pet),0.1,RATE_MAX))}回/秒`),
+      h('div',{class:'sub'},`鷹 ${hawkTotal(r.pet)?hawkTotal(r.pet)+'羽':'未召喚'} ／ 1羽の攻撃力 ${fmt(hawkAtk(r.pet,e))} ／ 攻撃速度 ${fmt(hawkSpd(r.pet))}回/秒`),
       h('div',{},have.length?have.map(([id,n])=>h('div',{},`${BY_ID[id].name}${n>1?' ×'+n+'回':''}：${BY_ID[id].fx.map(fxText).join(' ／ ')}`)):'まだ何も持っていません。'),
       btn(back?'選択に戻る':'閉じる',()=>{closeModal();if(back){G.stage.append(back);G.modal=back}}))}
   G.hold=true;
@@ -926,7 +930,7 @@ function loop(now){
   const e=G.el,s=eff(r);
   e.hpbar.style.width=r.hp*100+'%';e.hp.textContent=`${r.hp>0?fmt(Math.max(1,Math.ceil(s.hp*r.hp))):0}/${fmt(s.hp)}`;
   e.lv.textContent='Lv.'+r.lv;e.xp.style.width=Math.min(100,r.xp/need(r.lv)*100)+'%';
-  e.atk.textContent=fmt(s.atk);e.def.textContent=fmt(s.def);e.spd.textContent=fmt(rate(s))+'回/秒';
+  e.atk.textContent=fmt(s.atk);e.def.textContent=fmt(s.def);e.spd.textContent=fmt(s.spd)+'回/秒';
   e.hawkrow.hidden=!hawkTotal(r.pet);e.hawk.textContent=fmt(hawkCount(r))+'羽';
   e.score.textContent=fmt(r.score);e.left.textContent=r.p>=100?'ボス戦':`ボスまで ${Math.ceil(100-r.p)}%`;e.route.textContent=ROUTES[r.route].name;
   const boss=r.foes.find(f=>f.kind==='boss');e.bossbox.hidden=!boss;if(boss)e.boss.style.width=Math.max(0,boss.hp)*100+'%';
@@ -936,7 +940,7 @@ function loop(now){
 /* ===== 更新のお知らせ =====
    公開先に新しい版があれば「アップデートがあります［更新］」を出す。自動では再読み込みしない（冒険中の画面を壊さないため）。
    セーブ（localStorage）は更新しても消えない。version.json が無い環境（単体で開いた場合など）では何もしない。 */
-const BUILD='20261218235440';
+const BUILD='20261219092226';
 function watchUpdate(){
   if(!/^https?:/.test(location.protocol)||BUILD.startsWith('__'))return;
   let shown=false,armed=false;

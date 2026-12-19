@@ -180,9 +180,9 @@ const ROUTES={
   vault:{name:'宝物庫',note:'宝箱が多い',pow:1.1,rew:1,gap:3.8,w:{enemy:5,chest:5,elite:0,shrine:0},tint:3},
   danger:{name:'危険地帯',note:'強力な敵やエリートが出現する',pow:1.6,rew:2.4,gap:4,w:{enemy:5,chest:1,elite:4,shrine:1},tint:4}};
 const FORKS=[20,40,60,80];
-const RATE_MAX=8, RATE_MIN=0.2;
+const RATE_MAX=30, RATE_MIN=0.2;
 const APPROACH=2.2; /* 画面の右端から目の前まで歩く秒数（×1のとき） */
-const TUNE={hp:[0.0,0.33,2.26,3.71,8.33,13.23],atk:[0.0,0.34,1.64,3.66,5.81,8.39],bossHp:7,bossAtk:2.27,base:140,mul:13};
+const TUNE={hp:[0.0,0.33,2.26,3.71,8.33,13.23],atk:[0.0,0.34,1.64,3.66,5.81,8.39],bossHp:7,bossAtk:2.27,base:20,mul:5,exp:0.6};
 const curve=(k,p)=>{const i=Math.min(4,Math.floor(p/20));return k[i]+(k[i+1]-k[i])*(p/20-i)};
 const LIM={atk:[1,1e300],hp:[1,1e300],def:[0,1e300],spd:[0.1,1e300],move:[3,1000],critd:[1,1e300],xp:[0.01,1e12],score:[0.01,1e9]};
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -380,4 +380,4 @@ function arrive(run,a,rnd,ev){
   if(k==='chest'){run.chests++;addScore(run,30*R.rew);run.queue.push({type:'upgrade',why:'宝箱',kind:'chest'});ev.push({k:'arrive',what:k})}
   else if(k==='shrine'){run.hp=Math.min(1,run.hp+0.35);addScore(run,50*R.rew);run.queue.push({type:'upgrade',why:'古い祠（HPも回復した）'});ev.push({k:'arrive',what:k})}
 }
-const pointsFor=score=>TUNE.base+Math.floor(TUNE.mul*score**0.35);
+const pointsFor=score=>TUNE.base+Math.floor(TUNE.mul*Math.max(0,score)**TUNE.exp);

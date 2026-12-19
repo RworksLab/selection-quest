@@ -50,7 +50,9 @@ function manage(){
   const list=h('div',{class:'list'}),pts=h('span',{class:'gold'}),count=h('span',{class:'sub'}),msg=h('span',{class:'gold sub'});
   let armed=null,timer=0,shown=[];
   const disarm=()=>{armed=null;clearTimeout(timer)};
+  let chipEls=[];
   const draw=()=>{
+    chipEls.forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.v===view.state)));const sf=document.getElementById('f-state');if(sf)sf.value=view.state;
     const off=offSet();pts.textContent=`所持 ${save.points.toLocaleString()} P ／ OFF ${off.size}/${POOL.length}`;
     const words=view.q.trim().split(/\s+/).filter(Boolean);
     let items=POOL.filter(u=>{
@@ -119,7 +121,8 @@ function manage(){
       h('div',{class:'row'},btn('条件をリセット',()=>{Object.assign(view,DEF);q.value='';closePanel();draw();openPanel()},{class:'small'}),closeBtn));
     scr.append(panel);draw();
   };
-  scr.append(head('強化候補の管理',pts),h('div',{class:'row bulk'},filterBtn,q,count),list);
+  chipEls=[['すべて','すべて'],['ON','ONのみ'],['OFF','OFFのみ'],['未解放','未解放のみ']].map(([v,t])=>btn(t,()=>{view.state=v;list.scrollTop=0;disarm();draw()},{class:'small chip','data-v':v,'aria-pressed':String(view.state===v)}));
+  scr.append(head('強化候補の管理',pts),h('div',{class:'row bulk'},filterBtn,q,count),h('div',{class:'row chips'},chipEls),list);
   show(scr);
   draw();
 }
@@ -175,9 +178,9 @@ function panel(kind,back){
   else if(kind==='quit'){openModal(h('h2',{},'ここで撤退しますか？'),h('div',{class:'sub'},'今のスコア分のポイントは受け取れます。'),h('div',{class:'row'},btn('続ける',closeModal),btn('撤退する',()=>{closeModal();r.queue=[];r.over='quit'})))}
   else{const have=Object.entries(r.have),e=eff(r),R=r.rules;
     openModal(h('h2',{},'今回の強化'),
-      h('div',{class:'sub'},`攻撃力 ${fmt(e.atk)} ／ 最大HP ${fmt(e.hp)} ／ 防御力 ${fmt(e.def)} ／ 攻撃速度 ${fmt(rate(e))}回/秒${e.spd>RATE_MAX?'（超過分は威力に変換）':''}`),
+      h('div',{class:'sub'},`攻撃力 ${fmt(e.atk)} ／ 最大HP ${fmt(e.hp)} ／ 防御力 ${fmt(e.def)} ／ 攻撃速度 ${fmt(e.spd)}回/秒${e.spd>RATE_MAX?`（実際の攻撃は最大${RATE_MAX}回/秒。超えた分は攻撃力に上乗せ）`:''}`),
       h('div',{class:'sub'},`クリティカル率 ${Math.round(clamp(e.crit,0,1)*100)}% ×${fmt(e.critd)} ／ 爆発 ${Math.round(clamp(e.boom,0,1)*100)}% ／ 無効化 ${Math.round(clamp(e.guard,0,0.8)*100)}% ／ 経験値 ×${fmt(e.xp)} ／ スコア ×${fmt(e.score)} ／ マイナス取得 ${r.minus}回`),
-      h('div',{class:'sub'},`鷹 ${hawkTotal(r.pet)?hawkTotal(r.pet)+'羽':'未召喚'} ／ 1羽の攻撃力 ${fmt(hawkAtk(r.pet,e))} ／ 攻撃速度 ${fmt(clamp(hawkSpd(r.pet),0.1,RATE_MAX))}回/秒`),
+      h('div',{class:'sub'},`鷹 ${hawkTotal(r.pet)?hawkTotal(r.pet)+'羽':'未召喚'} ／ 1羽の攻撃力 ${fmt(hawkAtk(r.pet,e))} ／ 攻撃速度 ${fmt(hawkSpd(r.pet))}回/秒`),
       h('div',{},have.length?have.map(([id,n])=>h('div',{},`${BY_ID[id].name}${n>1?' ×'+n+'回':''}：${BY_ID[id].fx.map(fxText).join(' ／ ')}`)):'まだ何も持っていません。'),
       btn(back?'選択に戻る':'閉じる',()=>{closeModal();if(back){G.stage.append(back);G.modal=back}}))}
   G.hold=true;
@@ -238,7 +241,7 @@ function loop(now){
   const e=G.el,s=eff(r);
   e.hpbar.style.width=r.hp*100+'%';e.hp.textContent=`${r.hp>0?fmt(Math.max(1,Math.ceil(s.hp*r.hp))):0}/${fmt(s.hp)}`;
   e.lv.textContent='Lv.'+r.lv;e.xp.style.width=Math.min(100,r.xp/need(r.lv)*100)+'%';
-  e.atk.textContent=fmt(s.atk);e.def.textContent=fmt(s.def);e.spd.textContent=fmt(rate(s))+'回/秒';
+  e.atk.textContent=fmt(s.atk);e.def.textContent=fmt(s.def);e.spd.textContent=fmt(s.spd)+'回/秒';
   e.hawkrow.hidden=!hawkTotal(r.pet);e.hawk.textContent=fmt(hawkCount(r))+'羽';
   e.score.textContent=fmt(r.score);e.left.textContent=r.p>=100?'ボス戦':`ボスまで ${Math.ceil(100-r.p)}%`;e.route.textContent=ROUTES[r.route].name;
   const boss=r.foes.find(f=>f.kind==='boss');e.bossbox.hidden=!boss;if(boss)e.boss.style.width=Math.max(0,boss.hp)*100+'%';
