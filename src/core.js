@@ -149,7 +149,7 @@ const POOL=(()=>{
   return list.filter(u=>!drop(u));
 })();
 const BY_ID=Object.fromEntries(POOL.map(u=>[u.id,u]));
-const isBadFx=([op,s,v])=>op==='pet'?(s==='cost'||(['cadd','aadd','spct','bdef'].includes(s)&&v<0)||(['cmul','amul','smul'].includes(s)&&v<1)):op==='rule'?v<0:op==='set'?true:op==='mul'?v<1:(s==='miss'||s==='pain')?v>0:v<0;
+const isBadFx=([op,s,v])=>op==='pet'?(s==='cost'||(['cadd','aadd','spct','bdef','batk','bhp','bdodge','bxp','bcritd'].includes(s)&&v<0)||(['cmul','amul','smul'].includes(s)&&v<1)):op==='rule'?v<0:op==='set'?true:op==='mul'?v<1:(s==='miss'||s==='pain')?v>0:v<0;
 const isMinus=u=>u.fx.every(isBadFx);
 
 /* 数値表示：1,000 → 1M → 1B → 1T → 指数 */

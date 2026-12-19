@@ -52,9 +52,9 @@ function manage(){
   const list=h('div',{class:'list'}),pts=h('span',{class:'gold'}),count=h('span',{class:'sub'}),msg=h('span',{class:'gold sub'});
   let armed=null,timer=0,shown=[];
   const disarm=()=>{armed=null;clearTimeout(timer)};
-  let chipEls=[],effEls=[];
+  let quick=null;
   const draw=()=>{
-    chipEls.forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.v===view.state)));const sf=document.getElementById('f-state');if(sf)sf.value=view.state;effEls.forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.v===view.eff)));const se=document.getElementById('f-eff');if(se)se.value=view.eff;
+    const sf=document.getElementById('f-state');if(sf)sf.value=view.state;const se=document.getElementById('f-eff');if(se)se.value=view.eff;if(quick){const k=view.eff==='すべて'?(['すべて','ON','OFF'].includes(view.state)?view.state:'他'):view.state==='すべて'&&['プラスのみ','マイナスのみ'].includes(view.eff)?view.eff:'他';quick.value=k}
     const off=offSet();pts.textContent=`所持 ${save.points.toLocaleString()} P ／ OFF ${off.size}/${POOL.length}`;
     const words=view.q.trim().split(/\s+/).filter(Boolean);
     let items=POOL.filter(u=>{
@@ -123,9 +123,9 @@ function manage(){
       h('div',{class:'row'},btn('条件をリセット',()=>{Object.assign(view,DEF);q.value='';closePanel();draw();openPanel()},{class:'small'}),closeBtn));
     scr.append(panel);draw();
   };
-  chipEls=[['すべて','すべて'],['ON','ONのみ'],['OFF','OFFのみ'],['未解放','未解放のみ']].map(([v,t])=>btn(t,()=>{view.state=v;list.scrollTop=0;disarm();draw()},{class:'small chip','data-v':v,'aria-pressed':String(view.state===v)}));
-  effEls=[['すべて','すべて'],['プラスのみ','▲プラスのみ'],['マイナスのみ','▼マイナスのみ'],['プラスとマイナス','▲▼混在']].map(([v,t])=>btn(t,()=>{view.eff=v;list.scrollTop=0;disarm();draw()},{class:'small chip eff','data-v':v,'aria-pressed':String(view.eff===v)}));
-  scr.append(head('強化候補の管理',pts),h('div',{class:'row bulk'},filterBtn,q,count),h('div',{class:'row chips'},chipEls),h('div',{class:'row chips'},effEls),list);
+  quick=h('select',{class:'quick','aria-label':'表示切り替え',onchange:()=>{const v=quick.value;if(v==='他')return;view.state=['ON','OFF'].includes(v)?v:'すべて';view.eff=['プラスのみ','マイナスのみ'].includes(v)?v:'すべて';list.scrollTop=0;disarm();draw()}},
+    ...[['すべて','すべて'],['ON','ONのみ'],['OFF','OFFのみ'],['プラスのみ','▲プラスのみ'],['マイナスのみ','▼マイナスのみ'],['他','（詳細絞り込み中）']].map(([v,t])=>h('option',{value:v,hidden:v==='他'||null},t)));
+  scr.append(head('強化候補の管理',pts),h('div',{class:'row bulk'},filterBtn,q,count),h('div',{class:'row'},h('span',{class:'sub'},'表示'),quick),list);
   show(scr);
   draw();
 }
