@@ -21,8 +21,10 @@ button.main{background:linear-gradient(#ffe083,#e0a526);border-color:#fff0b8;col
 button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);box-shadow:0 0 8px #ffd45488}
 .updbar{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:8px 10px 8px 14px;background:#1b1740;border:2px solid var(--gold);border-radius:8px;box-shadow:0 4px 18px #000a;font-size:13px}.updbar[hidden]{display:none}.updbar button{padding:4px 12px;white-space:nowrap}
 .quick{font:inherit;color:var(--fg);background:#161a3a;border:2px solid #5a5aa8;border-radius:8px;padding:8px 6px;min-height:40px;max-width:44vw}
-@media (orientation:portrait){.row.bulk{flex-wrap:wrap!important}.row.bulk input#f-q{flex:1 1 100%;order:5}.row.bulk .quick{flex:1;max-width:none}.row.bulk .sub{order:4}}
+@media (orientation:portrait){html:not(.rotm) .row.bulk{flex-wrap:wrap!important}html:not(.rotm) .row.bulk input#f-q{flex:1 1 100%;order:5}html:not(.rotm) .row.bulk .quick{flex:1;max-width:none}html:not(.rotm) .row.bulk .sub{order:4}}
 .filterbtn.on{background:#5a4510;border-color:var(--gold);color:var(--gold)}
+html.rotm,html.rotm body{overflow:hidden}html.rotm #app{position:fixed;left:0;top:0;width:var(--rw);height:var(--rh);transform-origin:0 0;transform:translateX(var(--rh)) rotate(90deg);padding-left:16px;padding-right:16px}
+html.rotm .sub.rot{display:none}.scene>.ver{position:absolute!important;left:auto!important;top:auto!important;right:10px;bottom:3px;z-index:2;font-size:9px;color:var(--sub);opacity:.6;pointer-events:none}
 .fxl{white-space:normal}.fxl b{margin-right:3px;font-size:.85em}.up{color:#5aa8ff}.dn{color:#ff5a5a}
 .row.chips{gap:6px;flex:none;justify-content:flex-start}.row.chips button{padding:3px 10px;font-size:12px}
 .row.tools{margin-top:2px;gap:6px}.row.tools button{padding:3px 9px;font-size:12px}
@@ -109,24 +111,7 @@ button.small{padding:3px 9px;font-size:12px}
 .logo{margin:0;line-height:0}.logoimg{height:104px;width:auto;max-width:100%;filter:drop-shadow(0 3px 6px #000a)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* 縦画面：横画面の見た目はそのまま、配置だけ組み替える */
 @media (orientation:portrait){
-/* 戦闘は横長の枠にして中央に置き、上に状態、下に操作を並べる */
-.play{display:flex;flex-direction:column;justify-content:center;gap:8px}
-.play>.stage{position:relative;inset:auto;flex:none;aspect-ratio:19/10;width:100%}
-.play>.ov{position:static}
-.stats{order:1}.top{order:2;width:100%}.play>.stage{order:3}
-.right{order:4;flex-direction:row;justify-content:space-between;align-items:center;text-align:left}
-.bottom{order:5}
-.stats{width:auto;right:4px;display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
-.stats>.st:first-child,.stats>.bar{grid-column:1/-1}
-.scene>.corner{top:10px;bottom:auto}
-.bottom{flex-wrap:wrap}.bottom .grow{display:none}.bottom button{padding:4px 8px}
-.cards{flex-direction:row;align-items:stretch;gap:6px}.card{flex:1;width:auto;max-width:none;min-height:140px;padding:4px 2px}.card strong{font-size:13px}.card span{font-size:13px}.card .sub{font-size:11px}.route{min-height:150px}
-.card .big{width:32px;height:32px}.view{height:48px}.chest{height:34px}
-.scene .info{position:relative;right:auto;top:auto;align-self:flex-start}
-.logoimg{height:92px}
-.tile{min-width:0;padding:6px 2px;font-size:12px;white-space:nowrap}.tile .ic{width:26px;height:26px}
-.price{width:64px;font-size:11px}.toggle{width:60px}
-.panel .grid{grid-template-columns:1fr 1fr}
+html:not(.rotm) .play{display:flex;flex-direction:column;justify-content:center;gap:8px}html:not(.rotm) .play>.stage{position:relative;inset:auto;flex:none;aspect-ratio:19/10;width:100%}html:not(.rotm) .play>.ov{position:static}html:not(.rotm) .stats{order:1}html:not(.rotm) .top{order:2;width:100%}html:not(.rotm) .play>.stage{order:3}html:not(.rotm) .right{order:4;flex-direction:row;justify-content:space-between;align-items:center;text-align:left}html:not(.rotm) .bottom{order:5}html:not(.rotm) .stats{width:auto;right:4px;display:grid;grid-template-columns:1fr 1fr;column-gap:12px}html:not(.rotm) .stats>.st:first-child,html:not(.rotm) .stats>.bar{grid-column:1/-1}html:not(.rotm) .scene>.corner{top:10px;bottom:auto}html:not(.rotm) .bottom{flex-wrap:wrap}html:not(.rotm) .bottom .grow{display:none}html:not(.rotm) .bottom button{padding:4px 8px}html:not(.rotm) .cards{flex-direction:row;align-items:stretch;gap:6px}html:not(.rotm) .card{flex:1;width:auto;max-width:none;min-height:140px;padding:4px 2px}html:not(.rotm) .card strong{font-size:13px}html:not(.rotm) .card span{font-size:13px}html:not(.rotm) .card .sub{font-size:11px}html:not(.rotm) .route{min-height:150px}html:not(.rotm) .card .big{width:32px;height:32px}html:not(.rotm) .view{height:48px}html:not(.rotm) .chest{height:34px}html:not(.rotm) .scene .info{position:relative;right:auto;top:auto;align-self:flex-start}html:not(.rotm) .logoimg{height:92px}html:not(.rotm) .tile{min-width:0;padding:6px 2px;font-size:12px;white-space:nowrap}html:not(.rotm) .tile .ic{width:26px;height:26px}html:not(.rotm) .price{width:64px;font-size:11px}html:not(.rotm) .toggle{width:60px}html:not(.rotm) .panel .grid{grid-template-columns:1fr 1fr}
 }
 
 html.zoomed #app{zoom:var(--z);height:calc(var(--h,100vh) / var(--z))}

@@ -27,13 +27,15 @@ const icon=u=>{if(!u)return 'question';const [op,s,,c]=u.fx[0];return op==='pet'
 function show(...nodes){app.replaceChildren(...nodes)}
 const head=(title,...extra)=>h('div',{class:'row'},btn('← 戻る',home),h('h2',{},title),h('span',{class:'sp'}),...extra);
 
+const rotBtn=()=>{if(innerHeight<=innerWidth&&!document.documentElement.classList.contains('rotm'))return null;const on=document.documentElement.classList.contains('rotm');
+  return btn(on?'縦向き表示にする':'横向き表示にする',()=>{let p={};try{p=JSON.parse(localStorage.getItem('shusha-pref-v1')||'{}')}catch(e){}p.rot=!on;try{localStorage.setItem('shusha-pref-v1',JSON.stringify(p))}catch(e){}fitZoom();home()},{class:'small'})};
 function home(){
   G=null;const off=offSet().size;
   const cv=h('canvas',{class:'bg'});
   const tile=(label,ic,fn,cls)=>btn([pic(ic),h('span',{},label)],fn,{class:'tile '+(cls||'')});
   show(h('div',{class:'screen scene'},cv,
     h('div',{class:'title'},h('h1',{class:'logo'},pic('logo','logoimg'),h('span',{class:'vh'},'厳選クエスト')),h('div',{class:'sub'},'強化を捨てて、強くなる。')),
-    h('div',{class:'corner'},muteBtn()),
+    h('div',{class:'corner'},muteBtn(),rotBtn()),h('div',{class:'ver'},'ver '+(BUILD.startsWith('__')?'dev':BUILD.slice(4,8)+'-'+BUILD.slice(8,12))),
     h('div',{class:'box info'},h('div',{class:'sub'},'所持ポイント'),h('div',{class:'num gold'},save.points+' P'),h('div',{class:'sub'},`出現 ${POOL.length-off} 種 ／ OFF ${off} 種`)),
     h('div',{class:'grow'}),
     h('div',{class:'sub rot'},'スマホを横向きにすると遊びやすくなります。'),

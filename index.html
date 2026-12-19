@@ -23,8 +23,10 @@ button.main{background:linear-gradient(#ffe083,#e0a526);border-color:#fff0b8;col
 button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);box-shadow:0 0 8px #ffd45488}
 .updbar{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:8px 10px 8px 14px;background:#1b1740;border:2px solid var(--gold);border-radius:8px;box-shadow:0 4px 18px #000a;font-size:13px}.updbar[hidden]{display:none}.updbar button{padding:4px 12px;white-space:nowrap}
 .quick{font:inherit;color:var(--fg);background:#161a3a;border:2px solid #5a5aa8;border-radius:8px;padding:8px 6px;min-height:40px;max-width:44vw}
-@media (orientation:portrait){.row.bulk{flex-wrap:wrap!important}.row.bulk input#f-q{flex:1 1 100%;order:5}.row.bulk .quick{flex:1;max-width:none}.row.bulk .sub{order:4}}
+@media (orientation:portrait){html:not(.rotm) .row.bulk{flex-wrap:wrap!important}html:not(.rotm) .row.bulk input#f-q{flex:1 1 100%;order:5}html:not(.rotm) .row.bulk .quick{flex:1;max-width:none}html:not(.rotm) .row.bulk .sub{order:4}}
 .filterbtn.on{background:#5a4510;border-color:var(--gold);color:var(--gold)}
+html.rotm,html.rotm body{overflow:hidden}html.rotm #app{position:fixed;left:0;top:0;width:var(--rw);height:var(--rh);transform-origin:0 0;transform:translateX(var(--rh)) rotate(90deg);padding-left:16px;padding-right:16px}
+html.rotm .sub.rot{display:none}.scene>.ver{position:absolute!important;left:auto!important;top:auto!important;right:10px;bottom:3px;z-index:2;font-size:9px;color:var(--sub);opacity:.6;pointer-events:none}
 .fxl{white-space:normal}.fxl b{margin-right:3px;font-size:.85em}.up{color:#5aa8ff}.dn{color:#ff5a5a}
 .row.chips{gap:6px;flex:none;justify-content:flex-start}.row.chips button{padding:3px 10px;font-size:12px}
 .row.tools{margin-top:2px;gap:6px}.row.tools button{padding:3px 9px;font-size:12px}
@@ -111,24 +113,7 @@ button.small{padding:3px 9px;font-size:12px}
 .logo{margin:0;line-height:0}.logoimg{height:104px;width:auto;max-width:100%;filter:drop-shadow(0 3px 6px #000a)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* 縦画面：横画面の見た目はそのまま、配置だけ組み替える */
 @media (orientation:portrait){
-/* 戦闘は横長の枠にして中央に置き、上に状態、下に操作を並べる */
-.play{display:flex;flex-direction:column;justify-content:center;gap:8px}
-.play>.stage{position:relative;inset:auto;flex:none;aspect-ratio:19/10;width:100%}
-.play>.ov{position:static}
-.stats{order:1}.top{order:2;width:100%}.play>.stage{order:3}
-.right{order:4;flex-direction:row;justify-content:space-between;align-items:center;text-align:left}
-.bottom{order:5}
-.stats{width:auto;right:4px;display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
-.stats>.st:first-child,.stats>.bar{grid-column:1/-1}
-.scene>.corner{top:10px;bottom:auto}
-.bottom{flex-wrap:wrap}.bottom .grow{display:none}.bottom button{padding:4px 8px}
-.cards{flex-direction:row;align-items:stretch;gap:6px}.card{flex:1;width:auto;max-width:none;min-height:140px;padding:4px 2px}.card strong{font-size:13px}.card span{font-size:13px}.card .sub{font-size:11px}.route{min-height:150px}
-.card .big{width:32px;height:32px}.view{height:48px}.chest{height:34px}
-.scene .info{position:relative;right:auto;top:auto;align-self:flex-start}
-.logoimg{height:92px}
-.tile{min-width:0;padding:6px 2px;font-size:12px;white-space:nowrap}.tile .ic{width:26px;height:26px}
-.price{width:64px;font-size:11px}.toggle{width:60px}
-.panel .grid{grid-template-columns:1fr 1fr}
+html:not(.rotm) .play{display:flex;flex-direction:column;justify-content:center;gap:8px}html:not(.rotm) .play>.stage{position:relative;inset:auto;flex:none;aspect-ratio:19/10;width:100%}html:not(.rotm) .play>.ov{position:static}html:not(.rotm) .stats{order:1}html:not(.rotm) .top{order:2;width:100%}html:not(.rotm) .play>.stage{order:3}html:not(.rotm) .right{order:4;flex-direction:row;justify-content:space-between;align-items:center;text-align:left}html:not(.rotm) .bottom{order:5}html:not(.rotm) .stats{width:auto;right:4px;display:grid;grid-template-columns:1fr 1fr;column-gap:12px}html:not(.rotm) .stats>.st:first-child,html:not(.rotm) .stats>.bar{grid-column:1/-1}html:not(.rotm) .scene>.corner{top:10px;bottom:auto}html:not(.rotm) .bottom{flex-wrap:wrap}html:not(.rotm) .bottom .grow{display:none}html:not(.rotm) .bottom button{padding:4px 8px}html:not(.rotm) .cards{flex-direction:row;align-items:stretch;gap:6px}html:not(.rotm) .card{flex:1;width:auto;max-width:none;min-height:140px;padding:4px 2px}html:not(.rotm) .card strong{font-size:13px}html:not(.rotm) .card span{font-size:13px}html:not(.rotm) .card .sub{font-size:11px}html:not(.rotm) .route{min-height:150px}html:not(.rotm) .card .big{width:32px;height:32px}html:not(.rotm) .view{height:48px}html:not(.rotm) .chest{height:34px}html:not(.rotm) .scene .info{position:relative;right:auto;top:auto;align-self:flex-start}html:not(.rotm) .logoimg{height:92px}html:not(.rotm) .tile{min-width:0;padding:6px 2px;font-size:12px;white-space:nowrap}html:not(.rotm) .tile .ic{width:26px;height:26px}html:not(.rotm) .price{width:64px;font-size:11px}html:not(.rotm) .toggle{width:60px}html:not(.rotm) .panel .grid{grid-template-columns:1fr 1fr}
 }
 
 html.zoomed #app{zoom:var(--z);height:calc(var(--h,100vh) / var(--z))}
@@ -692,7 +677,8 @@ function render(){
     c.font=`900 ${f.big?21:15}px "Zen Kaku Gothic New", sans-serif`;c.lineWidth=4;c.strokeStyle='#14121f';c.strokeText(f.text,x+f.dx*2,y);c.fillStyle=f.color;c.fillText(f.text,x+f.dx*2,y)}
 }
 /* PC：横長で大きい画面は、画面全体を拡大して表示する（中身のレイアウトは小さい横画面と同じ） */
-function fitZoom(){const W=innerWidth,H=innerHeight,z=(W>=900&&W>H)?Math.min(2.4,Math.max(1,Math.min(W/820,H/460))):1;window.ZOOM=+z.toFixed(3);document.documentElement.style.setProperty('--z',window.ZOOM);document.documentElement.style.setProperty('--h',innerHeight+'px');document.documentElement.classList.toggle('zoomed',window.ZOOM>1.02)}
+const rotPref=()=>{try{return JSON.parse(localStorage.getItem('shusha-pref-v1')||'{}').rot!==false}catch(e){return true}};
+function fitZoom(){const vw=innerWidth,vh=innerHeight,rot=rotPref()&&vh>vw,W=rot?vh:vw,H=rot?vw:vh,z=(!rot&&W>=900&&W>H)?Math.min(2.4,Math.max(1,Math.min(W/820,H/460))):1;window.ZOOM=+z.toFixed(3);const d=document.documentElement;d.style.setProperty('--z',window.ZOOM);d.style.setProperty('--h',innerHeight+'px');d.style.setProperty('--rw',vh+'px');d.style.setProperty('--rh',vw+'px');d.classList.toggle('rotm',rot);d.classList.toggle('zoomed',window.ZOOM>1.02)}
 fitZoom();let _rz;addEventListener('resize',()=>{const o=window.ZOOM;fitZoom();if(o!==window.ZOOM&&!G?.run){clearTimeout(_rz);_rz=setTimeout(()=>{if(typeof home==='function'&&app.querySelector('.scene'))home()},150)}});
 
 /* ===== 効果音（その場で合成する。音声ファイルは使わない） ===== */
@@ -765,13 +751,15 @@ const icon=u=>{if(!u)return 'question';const [op,s,,c]=u.fx[0];return op==='pet'
 function show(...nodes){app.replaceChildren(...nodes)}
 const head=(title,...extra)=>h('div',{class:'row'},btn('← 戻る',home),h('h2',{},title),h('span',{class:'sp'}),...extra);
 
+const rotBtn=()=>{if(innerHeight<=innerWidth&&!document.documentElement.classList.contains('rotm'))return null;const on=document.documentElement.classList.contains('rotm');
+  return btn(on?'縦向き表示にする':'横向き表示にする',()=>{let p={};try{p=JSON.parse(localStorage.getItem('shusha-pref-v1')||'{}')}catch(e){}p.rot=!on;try{localStorage.setItem('shusha-pref-v1',JSON.stringify(p))}catch(e){}fitZoom();home()},{class:'small'})};
 function home(){
   G=null;const off=offSet().size;
   const cv=h('canvas',{class:'bg'});
   const tile=(label,ic,fn,cls)=>btn([pic(ic),h('span',{},label)],fn,{class:'tile '+(cls||'')});
   show(h('div',{class:'screen scene'},cv,
     h('div',{class:'title'},h('h1',{class:'logo'},pic('logo','logoimg'),h('span',{class:'vh'},'厳選クエスト')),h('div',{class:'sub'},'強化を捨てて、強くなる。')),
-    h('div',{class:'corner'},muteBtn()),
+    h('div',{class:'corner'},muteBtn(),rotBtn()),h('div',{class:'ver'},'ver '+(BUILD.startsWith('__')?'dev':BUILD.slice(4,8)+'-'+BUILD.slice(8,12))),
     h('div',{class:'box info'},h('div',{class:'sub'},'所持ポイント'),h('div',{class:'num gold'},save.points+' P'),h('div',{class:'sub'},`出現 ${POOL.length-off} 種 ／ OFF ${off} 種`)),
     h('div',{class:'grow'}),
     h('div',{class:'sub rot'},'スマホを横向きにすると遊びやすくなります。'),
@@ -993,7 +981,7 @@ function loop(now){
 /* ===== 更新のお知らせ =====
    公開先に新しい版があれば「アップデートがあります［更新］」を出す。自動では再読み込みしない（冒険中の画面を壊さないため）。
    セーブ（localStorage）は更新しても消えない。version.json が無い環境（単体で開いた場合など）では何もしない。 */
-const BUILD='20261220020156';
+const BUILD='20261220020809';
 function watchUpdate(){
   if(!/^https?:/.test(location.protocol)||BUILD.startsWith('__'))return;
   let shown=false,armed=false;
