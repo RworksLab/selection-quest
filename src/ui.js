@@ -270,3 +270,12 @@ function watchUpdate(){
   setTimeout(check,3000);setInterval(check,300000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 }
+/* PC：ドラッグ（クリックしたまま動かす）でスクロール。タッチは元々スクロールできるので対象外 */
+(()=>{let d=null,moved=false;
+  const sc=el=>{for(;el&&el!==document.body;el=el.parentElement){const o=getComputedStyle(el).overflowY;if((o==='auto'||o==='scroll')&&el.scrollHeight>el.clientHeight+1)return el}return null};
+  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('input,select,textarea'))return;const el=sc(e.target);d=el?{el,y:e.clientY,top:el.scrollTop}:null;moved=false});
+  document.addEventListener('pointermove',e=>{if(!d)return;const dy=e.clientY-d.y;if(!moved&&Math.abs(dy)<5)return;moved=true;d.el.scrollTop=d.top-dy/(window.ZOOM||1);d.el.style.cursor='grabbing'});
+  const end=()=>{if(d)d.el.style.cursor='';d=null};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+  document.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+})();
