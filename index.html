@@ -249,6 +249,21 @@ const POOL=(()=>{
   const PT={cmul:'繁栄',amul:'牙',smul:'翼',aadd:'爪',cadd:'増員'};
   for(const [k,v] of [['cmul',2],['amul',3],['smul',2],['aadd',100],['cadd',5]])for(const [b,d] of [['atk',.5],['hp',.5],['def',.5],['spd',.5],['xp',.5],['score',.5]])gen(`h_t${k}${b}`,'鷹の'+PT[k]+'・'+NOUN[b],'ペット',[['pet',k,v,'hawk'],['mul',b,d]],1);
   for(const [g,v] of [['atk',2],['hp',2],['def',2],['xp',2],['score',3]])for(const [k,d] of [['cmul',.5],['amul',.5],['smul',.5]])gen(`h_r${g}${k}`,NOUN[g]+'の見返り・鷹の'+PT[k],'ペット',[['mul',g,v],['pet',k,d,'hawk']],1);
+  /* ===== 第2弾：スコア・経験値は1個あたり最大×1.5まで（複数取得で伸ばす）。融合しても意味が変わらない純粋な数値のみ ===== */
+  for(const s of ['xp','score'])for(const v of [1.03,1.05,1.08,1.1,1.2,1.3,1.4,1.5])gen('n_'+s+'x'+v,['小さな','確かな','堅実な','手堅い','熟れた','達人の','名人の','極みの'][[1.03,1.05,1.08,1.1,1.2,1.3,1.4,1.5].indexOf(v)]+NOUN[s],'倍率',[['mul',s,v]]);
+  for(const s of ['xp','score'])for(const v of [0.9,0.8])gen('n_'+s+'x'+v,(v===0.9?'薄れた':'曇った')+NOUN[s],'倍率',[['mul',s,v]]);
+  for(const c in CS)for(const s of ['xp','score'])for(const [v,t] of [[1.2,'・微'],[1.5,'・上']])gen('n_c'+c+s+v,CS[c]+'の'+NOUN[s]+t,'条件付き',[['mul',s,v,c]]);
+  for(const g of ['atk','hp','def','spd','critd'])for(const s of ['xp','score'])for(const [m,d,t] of [[1.5,.9,'・軽'],[2,.7,'・重']])gen(`n_t${g}${s}${m}`,NOUN[g]+'の代償・'+NOUN[s]+t,'トレードオフ',[['mul',g,m],['mul',s,d]]);
+  /* 2能力セット（融合の素材にしやすい） */
+  const DU=[['atk','def',5,5],['atk','hp',5,50],['atk','spd',5,0.1],['def','hp',5,50],['atk','critd',5,0.1],['def','spd',5,0.1],['hp','spd',50,0.1],['atk','def',30,30],['atk','hp',30,300],['def','hp',30,300]];
+  const NA={atk:'剣',def:'盾',hp:'命',spd:'風',critd:'牙'};
+  for(const [a,b,x,y] of DU)gen(`n_d${a}${b}${x}`,NA[a]+'と'+NA[b]+'の心得'+(x>10?'・上':''),'加算・減算',[['add',a,x],['add',b,y]]);
+  for(const [a,b,x,y] of [['crit',0.03,'atk',10],['crit',0.05,'critd',0.2],['leech',0.002,'hp',20],['regen',0.002,'def',3],['guard',0.03,'def',3],['boom',0.03,'atk',10],['khe',0.1,'hp',30]])gen(`n_e${a}${b}${x}`,NOUN[a]+'と'+NA[b]+'の合わせ','確率',[['add',a,b],['add',x,y]]);
+  for(const [a,b] of [['atk','hp'],['atk','def'],['def','hp'],['atk','spd'],['hp','spd'],['atk','critd']])for(const v of [1.1,1.3])gen(`n_m${a}${b}${v}`,NA[a]+'と'+NA[b]+'の調和'+(v>1.2?'・上':''),'倍率',[['mul',a,v],['mul',b,v]]);
+  for(const s of ['crit','guard','boom','khe','leech','regen'])for(const v of s==='leech'||s==='regen'?[0.004,0.01]:[0.04,0.08])gen('n_p'+s+v,'細工の'+NOUN[s],s==='leech'||s==='regen'?'加算・減算':'確率',[['add',s,v]]);
+  for(const s of ['atk','hp','def'])for(const v of s==='atk'?[2,15,100]:s==='hp'?[10,100,500]:[2,10,50])gen('n_a'+s+v,RK[[2,15,100,10,100,500,2,10,50].indexOf(v)%12]+NOUN[s]+'の粉','加算・減算',[['add',s,v]]);
+  for(const s of ['atk','hp','def','spd'])for(const v of [1.4,1.5])gen('n_x'+s+v,'練磨の'+NOUN[s]+(v>1.4?'・上':''),'倍率',[['mul',s,v]]);
+  for(const s of ['crit','khe'])for(const v of [0.1,0.2])gen('n_k'+s+v,'磨いた'+NOUN[s]+(v>0.1?'・上':''),'確率',[['add',s,v]]);
   for(const u of list){
     let w=u.weight||0;
     for(const [op,s,v] of u.fx){
@@ -262,7 +277,7 @@ const POOL=(()=>{
     u.price=20; /* 解放のポイントは一律 */
   }
   /* 移動速度を変えるものと、選択肢の数を変えるものは出さない（番号がずれないよう、作ったあとで除く） */
-  const drop=u=>u.fx.some(([op,s,v,c])=>(s==='hp'&&['low','half','full'].includes(c))||s==='move'||(op==='pet'&&s==='summon')||(op==='rule'&&(s==='extra'||s==='chest')));
+  const drop=u=>u.fx.some(([op,s,v,c])=>(s==='hp'&&['low','half','full'].includes(c))||s==='move'||(op==='pet'&&s==='summon')||(op==='rule'&&(s==='extra'||s==='chest'))||((s==='xp'||s==='score')&&op==='mul'&&v>1.5));
   for(const u of list)if(drop(u))REMOVED[u.id]=u.price;
   return list.filter(u=>!drop(u));
 })();
@@ -317,7 +332,7 @@ const ROUTES={
 const FORKS=[20,40,60,80];
 const RATE_MAX=30, RATE_MIN=0.2;
 const APPROACH=2.2; /* 画面の右端から目の前まで歩く秒数（×1のとき） */
-const TUNE={hp:[0.0,0.33,2.26,3.71,8.33,13.23],atk:[0.0,0.34,1.64,3.66,5.81,8.39],bossHp:7,bossAtk:2.27,bossT:25,bossK:30,base:20,mul:5,exp:0.6};
+const TUNE={hp:[0.0,0.33,2.26,3.71,8.33,13.23],atk:[0.0,0.34,1.64,3.66,5.81,8.39],bossHp:7,bossAtk:2.27,bossT:25,bossK:30,base:20,mul:12,exp:0.6};
 const curve=(k,p)=>{const i=Math.min(4,Math.floor(p/20));return k[i]+(k[i+1]-k[i])*(p/20-i)};
 const LIM={atk:[1,1e300],hp:[1,1e300],def:[0,1e300],spd:[0.1,1e300],move:[3,1000],critd:[1,1e300],xp:[0.01,1e12],score:[0.01,1e9]};
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -965,7 +980,7 @@ function loop(now){
 /* ===== 更新のお知らせ =====
    公開先に新しい版があれば「アップデートがあります［更新］」を出す。自動では再読み込みしない（冒険中の画面を壊さないため）。
    セーブ（localStorage）は更新しても消えない。version.json が無い環境（単体で開いた場合など）では何もしない。 */
-const BUILD='20261219174735';
+const BUILD='20261219180419';
 function watchUpdate(){
   if(!/^https?:/.test(location.protocol)||BUILD.startsWith('__'))return;
   let shown=false,armed=false;
