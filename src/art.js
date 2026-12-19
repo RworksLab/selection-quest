@@ -115,14 +115,16 @@ function render(){
     if(f.kind!=='boss'&&r.foes.length){const bw=n>1?28:40,top=gy-fly-hgt-7-(n>1&&i%2?7:0);R(x-bw/2,top,bw,5,'#14121f');R(x-bw/2+1,top+1,(bw-2)*Math.max(0,f.hp),3,'#e0565b');
       if(elite)put(c,'crown',x,top-2,14)}}
   if(G.boom>0&&r.foes.length)for(let i=0;i<8;i++)put(c,'fx_boom',ex+Math.random()*(20+(n-1)*gap)-10,gy-Math.random()*20+10,30);
-  /* 鷹。多いときは6羽まで描いて数を添える */
+  /* 鷹。6羽までは主人公の斜め上に並べ、それ以上は左上いっぱいに散らして最大60羽まで描く（重なってよい） */
   const hn=hawkCount(r);
   if(hn&&r.over!=='dead'){
-    const dive=G.dive>0?Math.sin((1-G.dive/.22)*Math.PI):0;
-    for(let i=0;i<Math.min(6,hn);i++){
-      const x=hx-34+(i%3)*24-(i>2?12:0),y=gy-84-(i>2?18:0)+Math.sin(t/220+i*1.7)*3;
+    const dive=G.dive>0?Math.sin((1-G.dive/.22)*Math.PI):0,fr=v=>v-Math.floor(v);
+    for(let i=0;i<Math.min(60,hn);i++){
+      let x,y;
+      if(i<6){x=hx-34+(i%3)*24-(i>2?12:0);y=gy-84-(i>2?18:0)}
+      else{x=10+fr(Math.sin(i*12.9898)*43758.5453)*(hx+28-10);y=20+fr(Math.sin(i*78.233)*24634.6345)*(gy-62-20)}
+      y+=Math.sin(t/220+i*1.7)*3;
       c.save();c.translate(x+(ex-x)*dive*.8,y+(gy-24-y)*dive);hawkImg(c,'hawkf'+(Math.floor(t/70+i*3)%8));c.restore()}
-    if(hn>6){c.font='900 13px sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#14121f';c.strokeText('×'+fmt(hn),hx-10,gy-116);c.fillStyle='#fff';c.fillText('×'+fmt(hn),hx-10,gy-116)}
   }
   if(G.bolt>0&&r.foes.length)for(let i=0;i<Math.min(3,r.foes.length);i++)put(c,'fx_bolt',ex+i*gap,gy+4,H*.62);
   c.textAlign='center';c.lineJoin='round';
