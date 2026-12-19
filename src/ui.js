@@ -15,7 +15,9 @@ const h=(tag,attrs,...kids)=>{const e=document.createElement(tag);for(const k in
 const btn=(label,fn,attrs)=>h('button',{type:'button',onclick:e=>{if(!e.currentTarget.classList.contains('card'))sfx('tap');fn(e)},...attrs},label);
 function muteBtn(){const label=()=>save.mute?'音：切':'音：入';const b=btn(label(),()=>{save.mute=!save.mute;persist();b.textContent=label();sfx('pick')},{class:'mute'});return b}
 const offSet=()=>new Set(save.off);
-const fxLines=u=>u.fx.map(f=>h('span',{},fxText(f)));
+const fxMark=f=>h('span',{class:'fxl'},h('b',{class:isBadFx(f)?'dn':'up'},isBadFx(f)?'▼':'▲'),fxText(f));
+const fxJoin=u=>u.fx.flatMap((f,i)=>i?[h('span',{class:'sub'},' ／ '),fxMark(f)]:[fxMark(f)]);
+const fxLines=u=>u.fx.map(fxMark);
 let G=null;
 const pic=(n,cls)=>h('img',{src:IMG[n],alt:'',class:cls||'ic',draggable:'false'});
 const STAT_IC={atk:'sword',hp:'heart',def:'shield',spd:'blades',move:'boot',crit:'target',critd:'swords',leech:'drop',regen:'sprout',xp:'book',score:'bag',boom:'boom',guard:'shieldp',khe:'potr',miss:'question',pain:'broken'};
@@ -50,9 +52,9 @@ function manage(){
   const list=h('div',{class:'list'}),pts=h('span',{class:'gold'}),count=h('span',{class:'sub'}),msg=h('span',{class:'gold sub'});
   let armed=null,timer=0,shown=[];
   const disarm=()=>{armed=null;clearTimeout(timer)};
-  let chipEls=[];
+  let chipEls=[],effEls=[];
   const draw=()=>{
-    chipEls.forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.v===view.state)));const sf=document.getElementById('f-state');if(sf)sf.value=view.state;
+    chipEls.forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.v===view.state)));const sf=document.getElementById('f-state');if(sf)sf.value=view.state;effEls.forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.v===view.eff)));const se=document.getElementById('f-eff');if(se)se.value=view.eff;
     const off=offSet();pts.textContent=`所持 ${save.points.toLocaleString()} P ／ OFF ${off.size}/${POOL.length}`;
     const words=view.q.trim().split(/\s+/).filter(Boolean);
     let items=POOL.filter(u=>{
@@ -82,7 +84,7 @@ function manage(){
     const top=list.scrollTop;
     list.replaceChildren(...items.map(u=>{const isOff=off.has(u.id),open=save.unlocked.includes(u.id),poor=!open&&save.points<u.price;
       return h('div',{class:'item'+(isOff?' off':'')},pic(icon(u)),
-        h('div',{},h('span',{class:'gold'},u.name),' ',h('span',{class:'sub'},u.type),h('br'),u.fx.map(fxText).join(' ／ ')),
+        h('div',{},h('span',{class:'gold'},u.name),' ',h('span',{class:'sub'},u.type),h('br'),...fxJoin(u)),
         h('button',{type:'button',class:'toggle'+(isOff?'':' on'),role:'switch','aria-checked':String(!isOff),'aria-label':u.name,disabled:poor,onclick:()=>{
           if(!open){if(save.points<u.price)return;save.points-=u.price;save.st.spent+=u.price;save.unlocked.push(u.id)}
           if(isOff)save.off=save.off.filter(i=>i!==u.id);else save.off.push(u.id);
@@ -122,13 +124,14 @@ function manage(){
     scr.append(panel);draw();
   };
   chipEls=[['すべて','すべて'],['ON','ONのみ'],['OFF','OFFのみ'],['未解放','未解放のみ']].map(([v,t])=>btn(t,()=>{view.state=v;list.scrollTop=0;disarm();draw()},{class:'small chip','data-v':v,'aria-pressed':String(view.state===v)}));
-  scr.append(head('強化候補の管理',pts),h('div',{class:'row bulk'},filterBtn,q,count),h('div',{class:'row chips'},chipEls),list);
+  effEls=[['すべて','すべて'],['プラスのみ','▲プラスのみ'],['マイナスのみ','▼マイナスのみ'],['プラスとマイナス','▲▼混在']].map(([v,t])=>btn(t,()=>{view.eff=v;list.scrollTop=0;disarm();draw()},{class:'small chip eff','data-v':v,'aria-pressed':String(view.eff===v)}));
+  scr.append(head('強化候補の管理',pts),h('div',{class:'row bulk'},filterBtn,q,count),h('div',{class:'row chips'},chipEls),h('div',{class:'row chips'},effEls),list);
   show(scr);
   draw();
 }
 function codex(tab='強化'){
   const list=h('div',{class:'list'});
-  if(tab==='強化')list.append(...POOL.map(u=>{const n=save.picked[u.id]||0;return h('div',{class:'item'},pic(icon(u)),h('div',{},h('span',{class:'gold'},u.name),' ',h('span',{class:'sub'},u.type),h('br'),u.fx.map(fxText).join(' ／ ')),h('span',{class:'sub'},`取得 ${n}回`))}));
+  if(tab==='強化')list.append(...POOL.map(u=>{const n=save.picked[u.id]||0;return h('div',{class:'item'},pic(icon(u)),h('div',{},h('span',{class:'gold'},u.name),' ',h('span',{class:'sub'},u.type),h('br'),...fxJoin(u)),h('span',{class:'sub'},`取得 ${n}回`))}));
   else list.append(...Object.entries(ENEMIES).map(([k,E])=>{const f=save.foes[k];let art;
     if(!f)art=pic('question','foe');else if(E.img)art=pic(E.img,'foe');
     else{art=h('canvas',{width:28,height:20,class:'foe'});sprite(art.getContext('2d'),k,14,19)}
@@ -181,7 +184,7 @@ function panel(kind,back){
       h('div',{class:'sub'},`攻撃力 ${fmt(e.atk)} ／ 最大HP ${fmt(e.hp)} ／ 防御力 ${fmt(e.def)} ／ 攻撃速度 ${fmt(e.spd)}回/秒${e.spd>RATE_MAX?`（実際の攻撃は最大${RATE_MAX}回/秒。超えた分は攻撃力に上乗せ）`:''}`),
       h('div',{class:'sub'},`クリティカル率 ${Math.round(clamp(e.crit,0,1)*100)}% ×${fmt(e.critd)} ／ 爆発 ${Math.round(clamp(e.boom,0,1)*100)}% ／ 無効化 ${Math.round(clamp(e.guard,0,0.8)*100)}% ／ 経験値 ×${fmt(e.xp)} ／ スコア ×${fmt(e.score)} ／ マイナス取得 ${r.minus}回`),
       h('div',{class:'sub'},`鷹 ${hawkTotal(r.pet)?hawkTotal(r.pet)+'羽':'未召喚'} ／ 1羽の攻撃力 ${fmt(hawkAtk(r.pet,e))} ／ 攻撃速度 ${fmt(hawkSpd(r.pet))}回/秒`),
-      h('div',{},have.length?have.map(([id,n])=>h('div',{},`${BY_ID[id].name}${n>1?' ×'+n+'回':''}：${BY_ID[id].fx.map(fxText).join(' ／ ')}`)):'まだ何も持っていません。'),
+      h('div',{},have.length?have.map(([id,n])=>h('div',{},`${BY_ID[id].name}${n>1?' ×'+n+'回':''}：`,...fxJoin(BY_ID[id]))):'まだ何も持っていません。'),
       btn(back?'選択に戻る':'閉じる',()=>{closeModal();if(back){G.stage.append(back);G.modal=back}}))}
   G.hold=true;
 }
