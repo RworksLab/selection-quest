@@ -142,7 +142,7 @@ const POOL=(()=>{
     u.price=20; /* 解放のポイントは一律 */
   }
   /* 移動速度を変えるものと、選択肢の数を変えるものは出さない（番号がずれないよう、作ったあとで除く） */
-  const drop=u=>u.fx.some(([op,s,v,c])=>(s==='hp'&&['low','half','full'].includes(c))||s==='move'||(op==='pet'&&s==='summon')||(op==='rule'&&(s==='extra'||s==='chest'))||((s==='xp'||s==='score')&&op==='mul'&&v>1.5));
+  const drop=u=>(u.fx.length>1&&u.type!=='トレードオフ'&&u.type!=='ペット')||u.fx.some(([op,s,v,c])=>(s==='hp'&&['low','half','full'].includes(c))||s==='move'||(op==='pet'&&s==='summon')||(op==='rule'&&(s==='extra'||s==='chest'))||((s==='xp'||s==='score')&&op==='mul'&&v>1.5));
   for(const u of list)if(drop(u))REMOVED[u.id]=u.price;
   return list.filter(u=>!drop(u));
 })();
