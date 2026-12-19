@@ -191,7 +191,7 @@ function change(s,[op,k,v]){
   if(LIM[k])s[k]=clamp(s[k],...LIM[k]);
 }
 function newRun(off){
-  return {pool:POOL.filter(u=>!off.has(u.id)),
+  return {pool:POOL.filter(u=>!off.has(u.id)),flagTaken:[],
     s:{atk:10,hp:100,def:20,spd:1,move:10,crit:0.05,critd:2,leech:0,regen:0,xp:1,score:1,boom:0,guard:0,khe:0,miss:0,pain:0},
     conds:[],rules:{chest:0,extra:0,horde:0,bounty:0,mend:0,dark:0},minus:0,
     pet:{summon:0,cadd:0,cmul:1,aadd:0,amul:1,aref:0,href:0,spct:0,smul:1,bdef:0,batk:0,bhp:0,bdodge:0,bxp:0,bcritd:0,pierce:0,multi:0,bolt:0,poison:0,mend:0,rally:0,immortal:0,allcrit:0,cost:0,down:0,cd:0},
@@ -228,6 +228,7 @@ function offer(run,rnd,kind){
   if(out.length<k&&k>1)out.push(null);
   return out;
 }
+const PET_FLAGS=new Set(['immortal','allcrit','pierce','multi']); /* 重ねても変わらない（あるかないかだけの）鷹の効果 */
 function apply(run,u){
   if(!u)return;
   const R=run.rules;
@@ -241,6 +242,10 @@ function apply(run,u){
   if(isMinus(u)){run.minus++;if(R.dark)change(run.s,['mul','atk',1.3**R.dark])}
   if(R.mend)run.hp=Math.min(1,run.hp+0.1*R.mend);
   run.have[u.id]=(run.have[u.id]||0)+1;
+  /* 重ねても意味がない効果は、一度取ったらその冒険では二度と出さない（鷹が倒されなくなる、貫通 など） */
+  const flags=u.fx.filter(f=>f[0]==='pet'&&PET_FLAGS.has(f[1])).map(f=>f[1]);
+  if(flags.length){run.flagTaken.push(...flags);run.pool=run.pool.filter(x=>!x.fx.some(f=>f[0]==='pet'&&flags.includes(f[1])))}
+  if(R.horde>=3)run.pool=run.pool.filter(x=>!x.fx.some(f=>f[0]==='rule'&&f[1]==='horde'&&f[2]>0)); /* 上限に達した効果も同様 */
 }
 function spawn(run,kind,rnd){
   const R=ROUTES[run.route],p=run.p,pick=()=>{const t=p<15?['slime','slime','bat','ghost']:p<45?['slime','bat','goblin','goblin','skeleton','spider','mage']:['bat','goblin','skeleton','golem','mage','demon','spider'];return t[Math.floor(rnd()*t.length)]};
