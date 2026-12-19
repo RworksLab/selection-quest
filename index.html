@@ -83,6 +83,8 @@ h2{font-size:17px;margin:0;font-weight:900}
 .list{flex:1;min-height:0;overflow:auto;border:10px solid transparent;border-image:var(--f-silver) 26 fill / 12px;padding:0 6px;user-select:none}
 .item{display:flex;align-items:center;gap:10px;padding:5px 2px;border-bottom:1px solid #3a366a}
 .item>div{flex:1;min-width:0}
+.list{font-size:12px}.list .sub{font-size:10px}.list .item{padding:3px 2px;gap:8px}.list .toggle{width:58px;height:24px}.list .toggle i{width:15px;height:15px}.list .toggle b{font-size:11px}.list .price{font-size:11px;width:70px}
+html.zoomed .list{font-size:11px}html.zoomed .list .sub{font-size:9px}
 .item.off>div,.item.off>.ic{opacity:.45}
 .item .foe{width:56px;height:48px;object-fit:contain;flex:none}
 .toggle{width:68px;height:28px;border-radius:20px;padding:0 6px;display:flex;align-items:center;justify-content:space-between;flex:none;background:#14122a;flex-direction:row;box-shadow:none}
@@ -991,7 +993,7 @@ function loop(now){
 /* ===== 更新のお知らせ =====
    公開先に新しい版があれば「アップデートがあります［更新］」を出す。自動では再読み込みしない（冒険中の画面を壊さないため）。
    セーブ（localStorage）は更新しても消えない。version.json が無い環境（単体で開いた場合など）では何もしない。 */
-const BUILD='20261220015607';
+const BUILD='20261220020156';
 function watchUpdate(){
   if(!/^https?:/.test(location.protocol)||BUILD.startsWith('__'))return;
   let shown=false,armed=false;
