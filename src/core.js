@@ -129,6 +129,8 @@ const POOL=(()=>{
   for(const s of ['atk','hp','def'])for(const v of s==='atk'?[2,15,100]:s==='hp'?[10,100,500]:[2,10,50])gen('n_a'+s+v,RK[[2,15,100,10,100,500,2,10,50].indexOf(v)%12]+NOUN[s]+'の粉','加算・減算',[['add',s,v]]);
   for(const s of ['atk','hp','def','spd'])for(const v of [1.4,1.5])gen('n_x'+s+v,'練磨の'+NOUN[s]+(v>1.4?'・上':''),'倍率',[['mul',s,v]]);
   for(const s of ['crit','khe'])for(const v of [0.1,0.2])gen('n_k'+s+v,'磨いた'+NOUN[s]+(v>0.1?'・上':''),'確率',[['add',s,v]]);
+  /* 「1にする」系：その時点の能力を1に戻す（あとから取った強化は普通に効く） */
+  for(const [s,n] of [['atk','腕力'],['hp','生命'],['def','守り'],['spd','早業'],['critd','急所突き'],['xp','学び'],['score','名声']])gen('n_set'+s,n+'の初期化','加算・減算',[['set',s,1]]);
   for(const u of list){
     let w=u.weight||0;
     for(const [op,s,v] of u.fx){
@@ -147,7 +149,7 @@ const POOL=(()=>{
   return list.filter(u=>!drop(u));
 })();
 const BY_ID=Object.fromEntries(POOL.map(u=>[u.id,u]));
-const isBadFx=([op,s,v])=>op==='pet'?(s==='cost'||(['cadd','aadd','spct','bdef'].includes(s)&&v<0)||(['cmul','amul','smul'].includes(s)&&v<1)):op==='rule'?v<0:op==='mul'?v<1:(s==='miss'||s==='pain')?v>0:v<0;
+const isBadFx=([op,s,v])=>op==='pet'?(s==='cost'||(['cadd','aadd','spct','bdef'].includes(s)&&v<0)||(['cmul','amul','smul'].includes(s)&&v<1)):op==='rule'?v<0:op==='set'?true:op==='mul'?v<1:(s==='miss'||s==='pain')?v>0:v<0;
 const isMinus=u=>u.fx.every(isBadFx);
 
 /* 数値表示：1,000 → 1M → 1B → 1T → 指数 */
@@ -165,7 +167,8 @@ function fxText([op,s,v,c]){
   const sign=v<0?'−':'+',a=Math.abs(v),pct=+(a*100).toFixed(1);
   if(c==='vigor')return `残りHPが多いほど攻撃力上昇（満タンで ×${fmt(v)}）`;
   let t;
-  if(op==='mul')t=`${STAT[s]} ×${fmt(v)}`;
+  if(op==='set')t=`${STAT[s]}を${fmt(v)}にする（それまでの上昇は消える）`;
+  else if(op==='mul')t=`${STAT[s]} ×${fmt(v)}`;
   else if(op==='pct')t=`${STAT[s]} ${sign}${pct}%`;
   else if(s==='boom')t=`攻撃時${pct}%で爆発（全体に攻撃力の3倍）`;
   else if(s==='guard')t=`被弾時${pct}%でダメージ無効化`;
@@ -202,7 +205,7 @@ const curve=(k,p)=>{const i=Math.min(4,Math.floor(p/20));return k[i]+(k[i+1]-k[i
 const LIM={atk:[1,1e300],hp:[1,1e300],def:[0,1e300],spd:[0.1,1e300],move:[3,1000],critd:[1,1e300],xp:[0.01,1e12],score:[0.01,1e9]};
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function change(s,[op,k,v]){
-  if(op==='add')s[k]+=v; else if(op==='mul')s[k]*=v; else s[k]*=1+v;
+  if(op==='set')s[k]=v; else if(op==='add')s[k]+=v; else if(op==='mul')s[k]*=v; else s[k]*=1+v;
   if(LIM[k])s[k]=clamp(s[k],...LIM[k]);
 }
 function newRun(off){
