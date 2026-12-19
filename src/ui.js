@@ -14,6 +14,10 @@ const app=document.getElementById('app');
 const h=(tag,attrs,...kids)=>{const e=document.createElement(tag);for(const k in attrs||{}){if(k.startsWith('on'))e[k]=attrs[k];else if(attrs[k]!==false&&attrs[k]!=null)e.setAttribute(k,attrs[k]===true?'':attrs[k])}e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e};
 const btn=(label,fn,attrs)=>h('button',{type:'button',onclick:e=>{if(!e.currentTarget.classList.contains('card'))sfx('tap');fn(e)},...attrs},label);
 function muteBtn(){const label=()=>save.mute?'音：切':'音：入';const b=btn(label(),()=>{save.mute=!save.mute;persist();b.textContent=label();sfx('pick')},{class:'mute'});return b}
+/* 表示設定（セーブとは別のキーに保存。セーブの形式は変えない） */
+const PREF=(()=>{try{return JSON.parse(localStorage.getItem('shusha-pref-v1'))||{}}catch(e){return {}}})();
+const applyPref=()=>{document.documentElement.classList.toggle('nonames',!!PREF.hideName);document.querySelectorAll('.namebtn').forEach(b=>{b.textContent=PREF.hideName?'名前：非表示':'名前：表示';b.setAttribute('aria-pressed',String(!!PREF.hideName))})};
+const nameBtn=()=>btn(PREF.hideName?'名前：非表示':'名前：表示',()=>{PREF.hideName=!PREF.hideName;try{localStorage.setItem('shusha-pref-v1',JSON.stringify(PREF))}catch(e){}applyPref()},{class:'small chip namebtn','aria-pressed':String(!!PREF.hideName)});
 const offSet=()=>new Set(save.off);
 const fxMark=f=>h('span',{class:'fxl'},h('b',{class:isBadFx(f)?'dn':'up'},isBadFx(f)?'▼':'▲'),fxText(f));
 const fxJoin=u=>u.fx.flatMap((f,i)=>i?[h('span',{class:'sub'},' ／ '),fxMark(f)]:[fxMark(f)]);
@@ -84,7 +88,7 @@ function manage(){
     const top=list.scrollTop;
     list.replaceChildren(...items.map(u=>{const isOff=off.has(u.id),open=save.unlocked.includes(u.id),poor=!open&&save.points<u.price;
       return h('div',{class:'item'+(isOff?' off':'')},pic(icon(u)),
-        h('div',{},h('span',{class:'gold'},u.name),' ',h('span',{class:'sub'},u.type),h('br'),...fxJoin(u)),
+        h('div',{},h('span',{class:'gold uname'},u.name),' ',h('span',{class:'sub'},u.type),h('br'),...fxJoin(u)),
         h('button',{type:'button',class:'toggle'+(isOff?'':' on'),role:'switch','aria-checked':String(!isOff),'aria-label':u.name,disabled:poor,onclick:()=>{
           if(!open){if(save.points<u.price)return;save.points-=u.price;save.st.spent+=u.price;save.unlocked.push(u.id)}
           if(isOff)save.off=save.off.filter(i=>i!==u.id);else save.off.push(u.id);
@@ -125,13 +129,13 @@ function manage(){
   };
   chipEls=[['すべて','すべて'],['ON','ONのみ'],['OFF','OFFのみ'],['未解放','未解放のみ']].map(([v,t])=>btn(t,()=>{view.state=v;list.scrollTop=0;disarm();draw()},{class:'small chip','data-v':v,'aria-pressed':String(view.state===v)}));
   effEls=[['すべて','すべて'],['プラスのみ','▲プラスのみ'],['マイナスのみ','▼マイナスのみ'],['プラスとマイナス','▲▼混在']].map(([v,t])=>btn(t,()=>{view.eff=v;list.scrollTop=0;disarm();draw()},{class:'small chip eff','data-v':v,'aria-pressed':String(view.eff===v)}));
-  scr.append(head('強化候補の管理',pts),h('div',{class:'row bulk'},filterBtn,q,count),h('div',{class:'row chips'},chipEls),h('div',{class:'row chips'},effEls),list);
+  scr.append(head('強化候補の管理',pts),h('div',{class:'row bulk'},filterBtn,q,count),h('div',{class:'row chips'},chipEls),h('div',{class:'row chips'},effEls,nameBtn()),list);
   show(scr);
   draw();
 }
 function codex(tab='強化'){
   const list=h('div',{class:'list'});
-  if(tab==='強化')list.append(...POOL.map(u=>{const n=save.picked[u.id]||0;return h('div',{class:'item'},pic(icon(u)),h('div',{},h('span',{class:'gold'},u.name),' ',h('span',{class:'sub'},u.type),h('br'),...fxJoin(u)),h('span',{class:'sub'},`取得 ${n}回`))}));
+  if(tab==='強化')list.append(...POOL.map(u=>{const n=save.picked[u.id]||0;return h('div',{class:'item'},pic(icon(u)),h('div',{},h('span',{class:'gold uname'},u.name),' ',h('span',{class:'sub'},u.type),h('br'),...fxJoin(u)),h('span',{class:'sub'},`取得 ${n}回`))}));
   else list.append(...Object.entries(ENEMIES).map(([k,E])=>{const f=save.foes[k];let art;
     if(!f)art=pic('question','foe');else if(E.img)art=pic(E.img,'foe');
     else{art=h('canvas',{width:28,height:20,class:'foe'});sprite(art.getContext('2d'),k,14,19)}
@@ -184,13 +188,13 @@ function panel(kind,back){
       h('div',{class:'sub'},`攻撃力 ${fmt(e.atk)} ／ 最大HP ${fmt(e.hp)} ／ 防御力 ${fmt(e.def)} ／ 攻撃速度 ${fmt(e.spd)}回/秒${e.spd>RATE_MAX?`（実際の攻撃は最大${RATE_MAX}回/秒。超えた分は攻撃力に上乗せ）`:''}`),
       h('div',{class:'sub'},`クリティカル率 ${Math.round(clamp(e.crit,0,1)*100)}% ×${fmt(e.critd)} ／ 爆発 ${Math.round(clamp(e.boom,0,1)*100)}% ／ 無効化 ${Math.round(clamp(e.guard,0,0.8)*100)}% ／ 経験値 ×${fmt(e.xp)} ／ スコア ×${fmt(e.score)} ／ マイナス取得 ${r.minus}回`),
       h('div',{class:'sub'},`鷹 ${hawkTotal(r.pet)?hawkTotal(r.pet)+'羽':'未召喚'} ／ 1羽の攻撃力 ${fmt(hawkAtk(r.pet,e))} ／ 攻撃速度 ${fmt(hawkSpd(r.pet))}回/秒`),
-      h('div',{},have.length?have.map(([id,n])=>h('div',{},`${BY_ID[id].name}${n>1?' ×'+n+'回':''}：`,...fxJoin(BY_ID[id]))):'まだ何も持っていません。'),
+      h('div',{},have.length?have.map(([id,n])=>h('div',{},h('span',{class:'uname'},BY_ID[id].name),n>1?` ×${n}回：`:'：',...fxJoin(BY_ID[id]))):'まだ何も持っていません。'),
       btn(back?'選択に戻る':'閉じる',()=>{closeModal();if(back){G.stage.append(back);G.modal=back}}))}
   G.hold=true;
 }
 function showChoice(q){
   choiceBody(q);const m=G.modal;if(!m)return;
-  m.append(h('div',{class:'row tools'},h('span',{class:'sub'},'速度'),speedBtns(()=>G.speed),btn('今の強化を見る',()=>{m.remove();G.modal=null;panel('build',m)})))
+  m.append(h('div',{class:'row tools'},h('span',{class:'sub'},'速度'),speedBtns(()=>G.speed),nameBtn(),btn('今の強化を見る',()=>{m.remove();G.modal=null;panel('build',m)})))
 }
 function choiceBody(q){
   const r=G.run;
@@ -202,7 +206,7 @@ function choiceBody(q){
   if(q.why.startsWith('レベル'))sfx('level');
   const opts=offer(r,Math.random,q.kind);
   opts.forEach(u=>{if(u)save.seen[u.id]=(save.seen[u.id]||0)+1});persist();
-  const cards=opts.map(u=>btn(u?[pic(icon(u),'big'),h('strong',{},u.name),...fxLines(u),r.have[u.id]?h('div',{class:'sub'},`取得済み ${r.have[u.id]}回`):null]:[pic('question','big'),h('strong',{},'見送る'),h('span',{},'何も変わらない')],()=>{
+  const cards=opts.map(u=>btn(u?[pic(icon(u),'big'),h('strong',{class:'uname'},u.name),...fxLines(u),r.have[u.id]?h('div',{class:'sub'},`取得済み ${r.have[u.id]}回`):null]:[pic('question','big'),h('strong',{},'見送る'),h('span',{},'何も変わらない')],()=>{
     if(!G?.modal)return;sfx('pick');apply(r,u);if(u){save.picked[u.id]=(save.picked[u.id]||0)+1;persist()}r.queue.shift();closeModal()},{class:'card',disabled:true}));
   openModal(q.kind==='chest'?pic('chest'+(1+r.chests%4),'chest'):q.why.startsWith('古い')?pic('altar','chest'):null,h('h2',{},q.kind==='chest'?'宝箱の中身は…？':q.why),h('div',{class:'sub'},opts.length>1?`${opts.length}つから1つを選ぶ`:'選べるのは1つだけ'),h('div',{class:'cards'},cards));
   const m=G.modal;setTimeout(()=>{if(G?.modal===m)cards.forEach(c=>c.disabled=false)},350); // 連打の誤選択を防ぐ
@@ -270,3 +274,4 @@ function watchUpdate(){
   setTimeout(check,3000);setInterval(check,300000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 }
+applyPref();
