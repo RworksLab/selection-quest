@@ -14,6 +14,17 @@ const app=document.getElementById('app');
 const h=(tag,attrs,...kids)=>{const e=document.createElement(tag);for(const k in attrs||{}){if(k.startsWith('on'))e[k]=attrs[k];else if(attrs[k]!==false&&attrs[k]!=null)e.setAttribute(k,attrs[k]===true?'':attrs[k])}e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e};
 const btn=(label,fn,attrs)=>h('button',{type:'button',onclick:e=>{if(!e.currentTarget.classList.contains('card'))sfx('tap');fn(e)},...attrs},label);
 function muteBtn(){const label=()=>save.mute?'音：切':'音：入';const b=btn(label(),()=>{save.mute=!save.mute;persist();b.textContent=label();sfx('pick')},{class:'mute'});return b}
+/* 自前のプルダウン（OSのメニューは画面を回転しても縦のままになるため、ページ内に描く） */
+const dd=(opts,value,onchange,label,id)=>{
+  let cur=value;const items=opts.map(o=>Array.isArray(o)?o:[o,o]);
+  const btnEl=h('button',{type:'button',class:'ddbtn','aria-haspopup':'listbox','aria-label':label},'');
+  const listEl=h('div',{class:'ddlist',role:'listbox',hidden:true},items.map(([v,t])=>h('button',{type:'button',role:'option','data-v':v,onclick:e=>{e.stopPropagation();sfx('tap');set(v);close();onchange&&onchange(v)}},t)));
+  const set=v=>{cur=v;const it=items.find(x=>x[0]===v);btnEl.textContent=it?it[1]:v;listEl.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.v===v))};
+  const close=()=>{listEl.hidden=true;btnEl.setAttribute('aria-expanded','false')};
+  btnEl.onclick=e=>{e.stopPropagation();const open=listEl.hidden;document.querySelectorAll('.ddlist').forEach(l=>l.hidden=true);if(open){listEl.classList.remove('up');listEl.hidden=false;btnEl.setAttribute('aria-expanded','true');const app=document.getElementById('app');let y=0,el=w;while(el&&el!==app){y+=el.offsetTop;el=el.offsetParent}const below=app.clientHeight-(y+w.offsetHeight)-6,above=y-6;listEl.style.maxHeight='';const nat=listEl.scrollHeight+6;const up=nat>below&&above>below;listEl.classList.toggle('up',up);listEl.style.maxHeight=Math.max(120,Math.min(nat,up?above:below))+'px'}};
+  const w=h('div',{class:'dd',id},btnEl,listEl);
+  Object.defineProperty(w,'value',{get:()=>cur,set});set(value);return w};
+document.addEventListener('click',()=>document.querySelectorAll('.ddlist').forEach(l=>l.hidden=true));
 const offSet=()=>new Set(save.off);
 const fxMark=f=>h('span',{class:'fxl'},h('b',{class:isBadFx(f)?'dn':'up'},isBadFx(f)?'▼':'▲'),fxText(f));
 const fxJoin=u=>u.fx.flatMap((f,i)=>i?[h('span',{class:'sub'},' ／ '),fxMark(f)]:[fxMark(f)]);
@@ -110,7 +121,7 @@ function manage(){
     sfx('pick');persist();draw();
   };
   const bulkOff=btn('',()=>bulk('off'),{class:'small'}),bulkOn=btn('',()=>bulk('on'),{class:'small'});
-  const sel=(key,opts,label)=>h('select',{id:'f-'+key,'aria-label':label,onchange:e=>{view[key]=e.target.value;list.scrollTop=0;disarm();draw()}},opts.map(o=>h('option',{selected:view[key]===o},o)));
+  const sel=(key,opts,label)=>dd(opts,view[key],v=>{view[key]=v;list.scrollTop=0;disarm();draw()},label,'f-'+key);
   const field=(label,el)=>h('label',{class:'field'},h('span',{class:'sub'},label),el);
   const q=h('input',{id:'f-q',placeholder:'検索（空白で複数語）',value:view.q,'aria-label':'検索',oninput:e=>{view.q=e.target.value;disarm();draw()}});
   const filterBtn=btn('',()=>openPanel(),{class:'filterbtn'}),closeBtn=btn('',()=>closePanel(),{class:'main'});
@@ -125,9 +136,8 @@ function manage(){
       h('div',{class:'row'},btn('条件をリセット',()=>{Object.assign(view,DEF);q.value='';closePanel();draw();openPanel()},{class:'small'}),closeBtn));
     scr.append(panel);draw();
   };
-  quick=h('select',{class:'quick','aria-label':'表示切り替え',onchange:()=>{const v=quick.value;view.state=['ON','OFF','未解放'].includes(v)?v:'すべて';view.eff=['プラスのみ','マイナスのみ'].includes(v)?v:'すべて';list.scrollTop=0;disarm();draw()}},
-    ...[['すべて','すべて'],['ON','ONのみ'],['OFF','OFFのみ'],['未解放','未解放のみ'],['プラスのみ','▲プラスのみ'],['マイナスのみ','▼マイナスのみ'],].map(([v,t])=>h('option',{value:v},t)));
-  sortSel=sel('sort',['標準','能力別','マイナスが先','プラスが先','名前順'],'並び替え');sortSel.classList.add('quick');
+  quick=dd([['すべて','すべて'],['ON','ONのみ'],['OFF','OFFのみ'],['未解放','未解放のみ'],['プラスのみ','▲プラスのみ'],['マイナスのみ','▼マイナスのみ']],'すべて',v=>{view.state=['ON','OFF','未解放'].includes(v)?v:'すべて';view.eff=['プラスのみ','マイナスのみ'].includes(v)?v:'すべて';list.scrollTop=0;disarm();draw()},'表示切り替え');
+  sortSel=sel('sort',['標準','能力別','マイナスが先','プラスが先','名前順'],'並び替え');
   scr.append(head('強化候補の管理',pts),h('div',{class:'row bulk'},sortSel,filterBtn,q,count),list);
   show(scr);
   draw();
