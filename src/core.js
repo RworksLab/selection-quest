@@ -182,7 +182,7 @@ const ROUTES={
 const FORKS=[20,40,60,80];
 const RATE_MAX=30, RATE_MIN=0.2;
 const APPROACH=2.2; /* 画面の右端から目の前まで歩く秒数（×1のとき） */
-const TUNE={hp:[0.0,0.33,2.26,3.71,8.33,13.23],atk:[0.0,0.34,1.64,3.66,5.81,8.39],bossHp:7,bossAtk:2.27,base:20,mul:5,exp:0.6};
+const TUNE={hp:[0.0,0.33,2.26,3.71,8.33,13.23],atk:[0.0,0.34,1.64,3.66,5.81,8.39],bossHp:7,bossAtk:2.27,bossT:25,bossK:30,base:20,mul:5,exp:0.6};
 const curve=(k,p)=>{const i=Math.min(4,Math.floor(p/20));return k[i]+(k[i+1]-k[i])*(p/20-i)};
 const LIM={atk:[1,1e300],hp:[1,1e300],def:[0,1e300],spd:[0.1,1e300],move:[3,1000],critd:[1,1e300],xp:[0.01,1e12],score:[0.01,1e9]};
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -247,6 +247,18 @@ function apply(run,u){
   if(flags.length){run.flagTaken.push(...flags);run.pool=run.pool.filter(x=>!x.fx.some(f=>f[0]==='pet'&&flags.includes(f[1])))}
   if(R.horde>=3)run.pool=run.pool.filter(x=>!x.fx.some(f=>f[0]==='rule'&&f[1]==='horde'&&f[2]>0)); /* 上限に達した効果も同様 */
 }
+/* ボス戦は「一瞬で終わる」「手も足も出ない」にならないよう、今の主人公の強さに合わせて下限を決める。
+   ・主人公が1秒間に与えられるダメージ×TUNE.bossT 秒ぶんは、ボスの体力がある
+   ・防御なしなら TUNE.bossK 秒で主人公のHPを削り切れるだけの攻撃力がある */
+function scaleBoss(run){
+  const b=run.foes[0];if(!b)return;
+  const keep=run.foes;run.foes=[{kind:'boss'}];const e=eff(run);run.foes=keep;
+  const P=run.pet,n=hawkCount(run),sp=hawkSpd(P);
+  const mine=rate(e)*power(e)*(1+clamp(e.crit,0,1)*(e.critd-1))*(1-clamp(e.miss||0,0,0.9));
+  const hawk=n?n*hawkAtk(P,e)*Math.max(1,sp/RATE_MAX)*clamp(sp,0.1,RATE_MAX)*(P.allcrit?e.critd:1):0;
+  b.max=Math.max(b.max,Math.min(1e300,(mine+hawk)*TUNE.bossT));
+  b.atk=Math.max(b.atk,Math.min(1e300,e.hp*b.every/TUNE.bossK*(20+e.def)/40));
+}
 function spawn(run,kind,rnd){
   const R=ROUTES[run.route],p=run.p,pick=()=>{const t=p<15?['slime','slime','bat','ghost']:p<45?['slime','bat','goblin','goblin','skeleton','spider','mage']:['bat','goblin','skeleton','golem','mage','demon','spider'];return t[Math.floor(rnd()*t.length)]};
   let n=1;
@@ -259,6 +271,7 @@ function spawn(run,kind,rnd){
     const hp=20*E.hp*pw*(el?3:1)*10**curve(TUNE.hp,p)/base**0.6*(kind==='boss'?TUNE.bossHp:1);
     run.foes.push({type,kind,hp:1,max:hp,atk:6*E.atk*pw*(el?1.7:1)*10**curve(TUNE.atk,p)/base**0.7*(kind==='boss'?TUNE.bossAtk:1),cd:E.cd*(0.8+i*0.17),every:E.cd});
   }
+  if(kind==='boss')scaleBoss(run);
   run.cd=0.3;run.fight=0;run.pet.cd=0.5;run.pet.down=0;
 }
 function nextEvent(run,rnd){
