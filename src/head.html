@@ -20,7 +20,9 @@ button:disabled{opacity:.45;cursor:default}
 button.main{background:linear-gradient(#ffe083,#e0a526);border-color:#fff0b8;color:#2a1a02}
 button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);box-shadow:0 0 8px #ffd45488}
 .updbar{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:8px 10px 8px 14px;background:#1b1740;border:2px solid var(--gold);border-radius:8px;box-shadow:0 4px 18px #000a;font-size:13px}.updbar[hidden]{display:none}.updbar button{padding:4px 12px;white-space:nowrap}
-.quick{font:inherit;color:var(--fg);background:#161a3a;border:2px solid #5a5aa8;border-radius:8px;padding:8px 10px;min-height:40px;min-width:180px}
+.quick{font:inherit;color:var(--fg);background:#161a3a;border:2px solid #5a5aa8;border-radius:8px;padding:8px 6px;min-height:40px;max-width:44vw}
+@media (orientation:portrait){.row.bulk{flex-wrap:wrap!important}.row.bulk input#f-q{flex:1 1 100%;order:5}.row.bulk .quick{flex:1;max-width:none}.row.bulk .sub{order:4}}
+.filterbtn.on{background:#5a4510;border-color:var(--gold);color:var(--gold)}
 .fxl{white-space:normal}.fxl b{margin-right:3px;font-size:.85em}.up{color:#5aa8ff}.dn{color:#ff5a5a}
 .row.chips{gap:6px;flex:none;justify-content:flex-start}.row.chips button{padding:3px 10px;font-size:12px}
 .row.tools{margin-top:2px;gap:6px}.row.tools button{padding:3px 9px;font-size:12px}
@@ -99,7 +101,7 @@ table{border-collapse:collapse}td{padding:3px 14px 3px 0;border-bottom:1px solid
 .panel{background:#0f0d22;border:2px solid var(--line);border-radius:6px;align-items:stretch;max-width:100%;padding:10px 16px;gap:8px}.panel>.row{justify-content:flex-start}
 .panel .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .field{display:flex;flex-direction:column;gap:2px;min-width:0}.field select{max-width:none;width:100%}
-.filterbtn{white-space:nowrap}
+.filterbtn{white-space:nowrap}.row.bulk .quick{flex:none}.row.bulk .filterbtn{flex:none}
 button.small{padding:3px 9px;font-size:12px}
 .rot{display:none!important}
 .logo{margin:0;line-height:0}.logoimg{height:104px;width:auto;max-width:100%;filter:drop-shadow(0 3px 6px #000a)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

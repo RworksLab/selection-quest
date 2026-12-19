@@ -78,7 +78,7 @@ function manage(){
     const onList=items.filter(u=>!off.has(u.id)),offList=items.filter(u=>off.has(u.id)),need=onList.filter(u=>!save.unlocked.includes(u.id)).length*20;
     count.textContent=`${items.length}件`;
     const act=['cat','tgt','eff','state','sort'].filter(k=>view[k]!==DEF[k]).length;
-    filterBtn.textContent='絞り込み・表示'+(act?`（${act}）`:'');closeBtn.textContent=`結果を見る（${items.length}件）`;
+    filterBtn.textContent='絞り込み';filterBtn.classList.toggle('on',['cat','tgt','sort'].some(k=>view[k]!==DEF[k])||view.state==='未解放'||(view.eff!=='すべて'&&view.state!=='すべて'));closeBtn.textContent=`結果を見る（${items.length}件）`;
     bulkOff.textContent=armed==='off'?'もう一度押すと実行':`表示中をOFF（${onList.length}件・解放 ${need} P）`;bulkOff.disabled=!onList.length;
     bulkOn.textContent=armed==='on'?'もう一度押すと実行':`表示中をON（${offList.length}件・無料）`;bulkOn.disabled=!offList.length;
     const top=list.scrollTop;
@@ -116,7 +116,7 @@ function manage(){
   const closePanel=()=>{disarm();panel?.remove();panel=null};
   const openPanel=()=>{
     if(panel)return;
-    panel=h('div',{class:'modal panel',role:'dialog'},h('h2',{},'絞り込み・表示'),
+    panel=h('div',{class:'modal panel',role:'dialog'},h('h2',{},'絞り込み'),
       h('div',{class:'grid'},field('種類',sel('cat',['すべて',...TYPES],'種類')),field('対象',sel('tgt',['すべて',...TGT_ORDER],'対象')),field('効果',sel('eff',['すべて','プラスのみ','マイナスのみ','プラスとマイナス'],'効果')),field('状態',sel('state',['すべて','ON','OFF','未解放'],'状態')),field('並び順',sel('sort',['標準','能力別','マイナスが先','プラスが先','名前順'],'並び順'))),
       h('div',{class:'sub'},'いま表示している強化をまとめて操作'),
       h('div',{class:'row'},bulkOff,bulkOn),msg,
@@ -125,7 +125,7 @@ function manage(){
   };
   quick=h('select',{class:'quick','aria-label':'表示切り替え',onchange:()=>{const v=quick.value;if(v==='他')return;view.state=['ON','OFF'].includes(v)?v:'すべて';view.eff=['プラスのみ','マイナスのみ'].includes(v)?v:'すべて';list.scrollTop=0;disarm();draw()}},
     ...[['すべて','すべて'],['ON','ONのみ'],['OFF','OFFのみ'],['プラスのみ','▲プラスのみ'],['マイナスのみ','▼マイナスのみ'],['他','（詳細絞り込み中）']].map(([v,t])=>h('option',{value:v,hidden:v==='他'||null},t)));
-  scr.append(head('強化候補の管理',pts),h('div',{class:'row bulk'},filterBtn,q,count),h('div',{class:'row'},h('span',{class:'sub'},'表示'),quick),list);
+  scr.append(head('強化候補の管理',pts),h('div',{class:'row bulk'},quick,filterBtn,q,count),list);
   show(scr);
   draw();
 }
