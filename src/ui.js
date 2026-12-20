@@ -31,7 +31,7 @@ const fxJoin=u=>u.fx.flatMap((f,i)=>i?[h('span',{class:'sub'},' ／ '),fxMark(f)
 const fxLines=u=>u.fx.map(fxMark);
 let G=null;
 const pic=(n,cls)=>h('img',{src:IMG[n],alt:'',class:cls||'ic',draggable:'false'});
-const STAT_IC={atk:'sword',hp:'heart',def:'shield',spd:'blades',move:'boot',crit:'target',critd:'swords',leech:'drop',regen:'sprout',xp:'book',score:'bag',boom:'boom',guard:'shieldp',khe:'potr',miss:'question',pain:'broken'};
+const STAT_IC={atk:'sword',hp:'heart',def:'shield',spd:'blades',move:'boot',crit:'target',critd:'swords',leech:'drop',regen:'sprout',xp:'book',score:'bag',boom:'boom',guard:'shieldp',khe:'potr',miss:'question',pain:'broken',cut:'shield',hcap:'shieldp',reflect:'broken',first:'shieldp',open:'blades',fin:'swords',combo:'blades'};
 const COND_IC={low:'fire',half:'pfire',full:'heart2',many:'paw',solo:'sword',boss:'crown',elite:'crown2',long:'hourglass',fast:'bolt',sharp:'target',tough:'potb',cursed:'skull',vigor:'star'};
 const RULE_IC={chest:'key',extra:'scroll',horde:'paw',bounty:'coin',mend:'potg',dark:'pfire'};
 const icon=u=>{if(!u)return 'question';const [op,s,,c]=u.fx[0];return op==='pet'?'feather':op==='rule'?RULE_IC[s]:c?COND_IC[c]:STAT_IC[s]};
@@ -57,7 +57,7 @@ function home(){
 /* 強化候補の管理 */
 const view={cat:'すべて',tgt:'すべて',eff:'すべて',q:'',sort:'標準',state:'すべて'};
 /* 強化が作用する先。「対象」の絞り込みに使う */
-const TGT_ORDER=['攻撃力','最大HP','防御力','攻撃速度','クリティカル率','クリティカルダメージ','吸血','自然回復','獲得経験値','獲得スコア','爆発','ダメージ無効化','撃破時回復','空振り','痛恨','鷹','ルール'];
+const TGT_ORDER=['攻撃力','最大HP','防御力','攻撃速度','クリティカル率','クリティカルダメージ','吸血','自然回復','獲得経験値','獲得スコア','爆発','ダメージ無効化','撃破時回復','空振り','痛恨','被ダメージ軽減','被ダメージ上限','反射','初撃軽減','先制','トドメ','連撃','鷹','ルール'];
 const tgtOf=f=>f[0]==='pet'?'鷹':f[0]==='rule'?'ルール':({guard:'ダメージ無効化',khe:'撃破時回復'}[f[1]]||STAT[f[1]]);
 const targets=u=>[...new Set(u.fx.map(tgtOf))];
 function manage(){

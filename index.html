@@ -129,7 +129,7 @@ const IMG={"slime": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIkAAABSCAMAA
 const HERO={"run1": [133, 115, 0.5056], "run2": [104, 115, 0.6201], "idle": [115, 120, 0.3924], "idle2": [120, 115, 0.4617], "atk": [145, 117, 0.4658], "down": [105, 97, 0.6377], "mid": [129, 121, 0.5216]};
 for(const k of ['silver','gold','blue','purple','red']){const s=document.documentElement.style,u=`url(${IMG['f_'+k]})`;s.setProperty('--f-'+k+'-src',u);if(k==='silver')s.setProperty('--f-silver',u)}
 /* ===== ルール（画面に依存しない部分） ===== */
-const STAT={atk:'攻撃力',hp:'最大HP',def:'防御力',spd:'攻撃速度',move:'移動速度',crit:'クリティカル率',critd:'クリティカルダメージ',leech:'吸血',regen:'自然回復',xp:'獲得経験値',score:'獲得スコア',boom:'爆発',guard:'ダメージ無効化',khe:'撃破時回復',miss:'空振り',pain:'痛恨'};
+const STAT={atk:'攻撃力',hp:'最大HP',def:'防御力',spd:'攻撃速度',move:'移動速度',crit:'クリティカル率',critd:'クリティカルダメージ',leech:'吸血',regen:'自然回復',xp:'獲得経験値',score:'獲得スコア',boom:'爆発',guard:'ダメージ無効化',khe:'撃破時回復',miss:'空振り',pain:'痛恨',cut:'被ダメージ軽減',hcap:'被ダメージ上限',reflect:'反射',first:'初撃軽減',open:'先制',fin:'トドメ',combo:'連撃'};
 const POINT=['crit','leech','regen','boom','guard','khe','miss','pain']; /* 足し合わせる割合 */
 const TYPES=['加算・減算','倍率','確率','条件付き','トレードオフ','ルール変更','ペット'];
 const COND={
@@ -261,6 +261,15 @@ const POOL=(()=>{
   for(const s of ['crit','khe'])for(const v of [0.1,0.2])gen('n_k'+s+v,'磨いた'+NOUN[s]+(v>0.1?'・上':''),'確率',[['add',s,v]]);
   /* 「1にする」系：その時点の能力を1に戻す（あとから取った強化は普通に効く） */
   for(const [s,n] of [['atk','腕力'],['hp','生命'],['def','守り'],['spd','早業'],['critd','急所突き'],['xp','学び'],['score','名声']])gen('n_set'+s,n+'の初期化','加算・減算',[['set',s,1]]);
+  /* 防御・攻撃まわりの新効果（どれも数値だけ。融合しても意味が変わらない） */
+  [['かすり傷の心得','cut',3],['擦り減らしの鎧','cut',20],['鉄壁の心得','cut',200],
+   ['受け流しの型','hcap',0.5],['不動の構え','hcap',0.3],['明鏡止水','hcap',0.15],
+   ['棘の外套','reflect',0.2],['報復の棘','reflect',0.5],['倍返しの誓い','reflect',1],
+   ['初見殺し封じ','first',0.3],['予見の盾','first',0.6],['見切りの初手','first',0.9],
+   ['抜き打ち','open',2],['奇襲の一太刀','open',4],['先手必勝','open',10],
+   ['追い打ち','fin',1.3],['トドメの一撃','fin',1.6],['介錯','fin',2],['死に体狩り','fin',3],
+   ['二の太刀','combo',0.1],['燕返し','combo',0.25],['乱れ斬り','combo',0.5],['連刃','combo',0.75]
+  ].forEach(([n,k,v])=>gen('n_x_'+k+v,n,k==='cut'||k==='reflect'||k==='first'||k==='combo'?'確率':'倍率',[[['hcap','open','fin'].includes(k)?'mul':'add',k,v]]));
   for(const u of list){
     let w=u.weight||0;
     for(const [op,s,v] of u.fx){
@@ -279,7 +288,7 @@ const POOL=(()=>{
   return list.filter(u=>!drop(u));
 })();
 const BY_ID=Object.fromEntries(POOL.map(u=>[u.id,u]));
-const isBadFx=([op,s,v])=>op==='pet'?(s==='cost'||(['cadd','aadd','spct','bdef','batk','bhp','bdodge','bxp','bcritd'].includes(s)&&v<0)||(['cmul','amul','smul'].includes(s)&&v<1)):op==='rule'?v<0:op==='set'?true:op==='mul'?v<1:(s==='miss'||s==='pain')?v>0:v<0;
+const isBadFx=([op,s,v])=>s==='hcap'?v>1:op==='pet'?(s==='cost'||(['cadd','aadd','spct','bdef','batk','bhp','bdodge','bxp','bcritd'].includes(s)&&v<0)||(['cmul','amul','smul'].includes(s)&&v<1)):op==='rule'?v<0:op==='set'?true:op==='mul'?v<1:(s==='miss'||s==='pain')?v>0:v<0;
 const isMinus=u=>u.fx.every(isBadFx);
 
 /* 数値表示：1,000 → 1M → 1B → 1T → 指数 */
@@ -291,13 +300,15 @@ function fmt(v){
   for(const [d,u] of [[1e6,'M'],[1e9,'B'],[1e12,'T']]) if(a<d*999.95)return +(v/d).toFixed(a/d<10?2:1)+u;
   let e=Math.floor(Math.log10(a)),m=v/10**e;if(Math.abs(m)>=9.995){m/=10;e++}return +m.toFixed(2)+'e'+e;
 }
+const NEWFX={cut:(v,a)=>`被ダメージを1回ごとに${fmt(a)}減らす`,hcap:v=>`1回の被ダメージを最大HPの${+(v*100).toFixed(1)}%までに抑える（重ねると掛け算）`,reflect:(v,a,p)=>`被ダメージの${p}%を前の敵に反射`,first:(v,a,p)=>`戦闘で最初に受ける攻撃を${p}%軽減`,open:v=>`戦闘の最初の一撃のダメージ ×${fmt(v)}`,fin:v=>`敵のHPが30%以下のとき与ダメージ ×${fmt(v)}`,combo:(v,a,p)=>`攻撃のあと${p}%で追加攻撃`};
 function fxText([op,s,v,c]){
   if(op==='pet')return PET_TEXT[s](v);
   if(op==='rule')return RULE[s](v);
   const sign=v<0?'−':'+',a=Math.abs(v),pct=+(a*100).toFixed(1);
   if(c==='vigor')return `残りHPが多いほど攻撃力上昇（満タンで ×${fmt(v)}）`;
   let t;
-  if(op==='set')t=`${STAT[s]}を${fmt(v)}にする（それまでの上昇は消える）`;
+  if(NEWFX[s])t=NEWFX[s](v,a,pct);
+  else if(op==='set')t=`${STAT[s]}を${fmt(v)}にする（それまでの上昇は消える）`;
   else if(op==='mul')t=`${STAT[s]} ×${fmt(v)}`;
   else if(op==='pct')t=`${STAT[s]} ${sign}${pct}%`;
   else if(s==='boom')t=`攻撃時${pct}%で爆発（全体に攻撃力の3倍）`;
@@ -330,9 +341,9 @@ const ROUTES={
 const FORKS=[20,40,60,80];
 const RATE_MAX=30, RATE_MIN=0.2;
 const APPROACH=2.2; /* 画面の右端から目の前まで歩く秒数（×1のとき） */
-const TUNE={hp:[0.0,0.33,2.26,3.71,8.33,13.23],atk:[0.0,0.34,1.64,3.66,5.81,8.39],bossHp:7,bossAtk:2.27,bossT:25,bossK:30,base:20,mul:12,exp:0.6};
+const TUNE={hp:[0.0,0.33,2.26,3.71,8.33,13.23],atk:[0.0,0.34,1.64,3.66,5.81,8.39],bossHp:7,bossAtk:2.27,bossT:25,bossK:30,base:20,mul:15,exp:0.6};
 const curve=(k,p)=>{const i=Math.min(4,Math.floor(p/20));return k[i]+(k[i+1]-k[i])*(p/20-i)};
-const LIM={atk:[1,1e300],hp:[1,1e300],def:[0,1e300],spd:[0.1,1e300],move:[3,1000],critd:[1,1e300],xp:[0.01,1e12],score:[0.01,1e9]};
+const LIM={cut:[0,1e300],hcap:[0.02,1],reflect:[0,1e6],first:[0,0.95],open:[1,1e12],fin:[1,1e12],combo:[0,0.9],atk:[1,1e300],hp:[1,1e300],def:[0,1e300],spd:[0.1,1e300],move:[3,1000],critd:[1,1e300],xp:[0.01,1e12],score:[0.01,1e9]};
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function change(s,[op,k,v]){
   if(op==='set')s[k]=v; else if(op==='add')s[k]+=v; else if(op==='mul')s[k]*=v; else s[k]*=1+v;
@@ -340,7 +351,7 @@ function change(s,[op,k,v]){
 }
 function newRun(off){
   return {pool:POOL.filter(u=>!off.has(u.id)),flagTaken:[],
-    s:{atk:10,hp:100,def:20,spd:1,move:10,crit:0.05,critd:2,leech:0,regen:0,xp:1,score:1,boom:0,guard:0,khe:0,miss:0,pain:0},
+    s:{atk:10,hp:100,def:20,spd:1,move:10,crit:0.05,critd:2,leech:0,regen:0,xp:1,score:1,boom:0,guard:0,khe:0,miss:0,pain:0,cut:0,hcap:1,reflect:0,first:0,open:1,fin:1,combo:0},
     conds:[],rules:{chest:0,extra:0,horde:0,bounty:0,mend:0,dark:0},minus:0,
     pet:{summon:0,cadd:0,cmul:1,aadd:0,amul:1,aref:0,href:0,spct:0,smul:1,bdef:0,batk:0,bhp:0,bdodge:0,bxp:0,bcritd:0,pierce:0,multi:0,bolt:0,poison:0,mend:0,rally:0,immortal:0,allcrit:0,cost:0,down:0,cd:0},
     hp:1,lv:1,xp:0,score:0,p:0,next:3,route:'plain',forks:0,foes:[],ahead:null,fight:0,queue:[],have:{},kills:0,elites:0,chests:0,time:0,cd:0,over:null};
@@ -486,7 +497,10 @@ function step(run,dt,rnd,ev){
     while(run.cd<=0&&run.foes.length){
       const e=eff(run);run.cd+=1/rate(e);
       if(rnd()<e.miss){ev.push({k:'say',text:'空振り'});continue}
-      const crit=rnd()<e.crit,dmg=power(e)*(crit?e.critd:1),t=run.foes[0];
+      const t=run.foes[0],crit=rnd()<e.crit;let dmg=power(e)*(crit?e.critd:1);
+      if(!run.opened){run.opened=true;dmg*=e.open}
+      if(t.hp<=0.3)dmg*=e.fin;
+      if(e.combo&&rnd()<clamp(e.combo,0,0.9))run.cd-=1/rate(e);
       t.hp-=dmg/t.max;ev.push({k:'hit',dmg,crit});
       if(rnd()<e.boom){for(const f of run.foes)f.hp-=dmg*3/f.max;ev.push({k:'boom'})}
       if(e.leech)run.hp=Math.min(1,run.hp+clamp(e.leech,-0.02,0.05));
@@ -502,14 +516,18 @@ function step(run,dt,rnd,ev){
       if(rnd()<Math.min(0.8,e.guard)){ev.push({k:'say',text:'無効',hero:true});continue}
       if(rnd()<e.dodge){ev.push({k:'say',text:'回避',hero:true});continue}
       const rage=1.2**Math.max(0,run.fight-(f.kind==='boss'?20:10));
-      const d=f.atk*40/(20+e.def)*rage*(rnd()<e.pain?2:1);
+      let d=f.atk*40/(20+e.def)*rage*(rnd()<e.pain?2:1);
+      d=Math.max(0,d-e.cut);
+      if(!run.shielded){run.shielded=true;d*=1-e.first}
+      d=Math.min(d,e.hp*e.hcap);
       run.hp-=d/e.hp;ev.push({k:'hurt',dmg:d});
+      if(e.reflect&&run.foes[0]){run.foes[0].hp-=d*e.reflect/run.foes[0].max;killDead(run,rnd,ev);if(run.over)return}
       if(die())return;
       if(!run.pet.immortal&&hawkCount(run)&&rnd()<PETS.hawk.downChance){run.pet.down++;ev.push({k:'say',text:'鷹が離脱',hero:true})}
     }
     return;
   }
-  run.fight=0;
+  run.fight=0;run.opened=false;run.shielded=false;
   /* 次に出会うものを先に決めて、遠くから近づいていく */
   if(!run.ahead)plan(run,rnd);
   const a=run.ahead;
@@ -759,7 +777,7 @@ const fxJoin=u=>u.fx.flatMap((f,i)=>i?[h('span',{class:'sub'},' ／ '),fxMark(f)
 const fxLines=u=>u.fx.map(fxMark);
 let G=null;
 const pic=(n,cls)=>h('img',{src:IMG[n],alt:'',class:cls||'ic',draggable:'false'});
-const STAT_IC={atk:'sword',hp:'heart',def:'shield',spd:'blades',move:'boot',crit:'target',critd:'swords',leech:'drop',regen:'sprout',xp:'book',score:'bag',boom:'boom',guard:'shieldp',khe:'potr',miss:'question',pain:'broken'};
+const STAT_IC={atk:'sword',hp:'heart',def:'shield',spd:'blades',move:'boot',crit:'target',critd:'swords',leech:'drop',regen:'sprout',xp:'book',score:'bag',boom:'boom',guard:'shieldp',khe:'potr',miss:'question',pain:'broken',cut:'shield',hcap:'shieldp',reflect:'broken',first:'shieldp',open:'blades',fin:'swords',combo:'blades'};
 const COND_IC={low:'fire',half:'pfire',full:'heart2',many:'paw',solo:'sword',boss:'crown',elite:'crown2',long:'hourglass',fast:'bolt',sharp:'target',tough:'potb',cursed:'skull',vigor:'star'};
 const RULE_IC={chest:'key',extra:'scroll',horde:'paw',bounty:'coin',mend:'potg',dark:'pfire'};
 const icon=u=>{if(!u)return 'question';const [op,s,,c]=u.fx[0];return op==='pet'?'feather':op==='rule'?RULE_IC[s]:c?COND_IC[c]:STAT_IC[s]};
@@ -785,7 +803,7 @@ function home(){
 /* 強化候補の管理 */
 const view={cat:'すべて',tgt:'すべて',eff:'すべて',q:'',sort:'標準',state:'すべて'};
 /* 強化が作用する先。「対象」の絞り込みに使う */
-const TGT_ORDER=['攻撃力','最大HP','防御力','攻撃速度','クリティカル率','クリティカルダメージ','吸血','自然回復','獲得経験値','獲得スコア','爆発','ダメージ無効化','撃破時回復','空振り','痛恨','鷹','ルール'];
+const TGT_ORDER=['攻撃力','最大HP','防御力','攻撃速度','クリティカル率','クリティカルダメージ','吸血','自然回復','獲得経験値','獲得スコア','爆発','ダメージ無効化','撃破時回復','空振り','痛恨','被ダメージ軽減','被ダメージ上限','反射','初撃軽減','先制','トドメ','連撃','鷹','ルール'];
 const tgtOf=f=>f[0]==='pet'?'鷹':f[0]==='rule'?'ルール':({guard:'ダメージ無効化',khe:'撃破時回復'}[f[1]]||STAT[f[1]]);
 const targets=u=>[...new Set(u.fx.map(tgtOf))];
 function manage(){
@@ -995,7 +1013,7 @@ function loop(now){
 /* ===== 更新のお知らせ =====
    公開先に新しい版があれば「アップデートがあります［更新］」を出す。自動では再読み込みしない（冒険中の画面を壊さないため）。
    セーブ（localStorage）は更新しても消えない。version.json が無い環境（単体で開いた場合など）では何もしない。 */
-const BUILD='20261220091849';
+const BUILD='20261220092544';
 function watchUpdate(){
   if(!/^https?:/.test(location.protocol)||BUILD.startsWith('__'))return;
   let shown=false,armed=false;
