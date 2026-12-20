@@ -283,7 +283,7 @@ const POOL=(()=>{
     u.price=20; /* 解放のポイントは一律 */
   }
   /* 移動速度を変えるものと、選択肢の数を変えるものは出さない（番号がずれないよう、作ったあとで除く） */
-  const drop=u=>u.fx.some(f=>f[3]==='tough'&&f[1]==='hp')||(u.fx.length>1&&u.type!=='トレードオフ'&&u.type!=='ペット')||u.fx.some(([op,s,v,c])=>(s==='hp'&&['low','half','full'].includes(c))||s==='move'||(op==='pet'&&s==='summon')||(op==='rule'&&(s==='extra'||s==='chest'))||((s==='xp'||s==='score')&&op==='mul'&&v>1.5));
+  const drop=u=>['p24','p25','p26','p29'].includes(u.id)||u.fx.some(f=>f[3]==='tough'&&f[1]==='hp')||(u.fx.length>1&&u.type!=='トレードオフ'&&u.type!=='ペット')||u.fx.some(([op,s,v,c])=>(s==='hp'&&['low','half','full'].includes(c))||s==='move'||(op==='pet'&&s==='summon')||(op==='rule'&&(s==='extra'||s==='chest'))||((s==='xp'||s==='score')&&op==='mul'&&v>1.5));
   for(const u of list)if(drop(u))REMOVED[u.id]=u.price;
   return list.filter(u=>!drop(u));
 })();
@@ -1013,7 +1013,7 @@ function loop(now){
 /* ===== 更新のお知らせ =====
    公開先に新しい版があれば「アップデートがあります［更新］」を出す。自動では再読み込みしない（冒険中の画面を壊さないため）。
    セーブ（localStorage）は更新しても消えない。version.json が無い環境（単体で開いた場合など）では何もしない。 */
-const BUILD='20261220092544';
+const BUILD='20261221005450';
 function watchUpdate(){
   if(!/^https?:/.test(location.protocol)||BUILD.startsWith('__'))return;
   let shown=false,armed=false;
